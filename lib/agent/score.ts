@@ -9,6 +9,7 @@ import { salaryFor } from "../salary";
 import { localSalaryFor } from "../salaryLocal";
 import { backgroundOverlap } from "../career";
 import { enrichAd } from "../hunt/enrich";
+import { needsLicence } from "../localFit";
 
 /** The kinds of local job Linnea asked for: school subs, home care, industry, warehouse. */
 const LOCAL_WANTED = /vikarie|elevassistent|resursperson|fritidspedagog|hemtjänst|undersköterska|vårdbiträde|omsorg|personlig assistent|operatör|montör|industri|produktion|lager|truck|plock/i;
@@ -53,7 +54,7 @@ export async function scoreAndStore(ctx: Ctx, job: any, u: Understanding) {
   const overlap = local ? backgroundOverlap(occ) : 0;
   const wanted = local && LOCAL_WANTED.test(`${job.title} ${occ}`) ? 8 : 0;
   const bridge = overlap >= 75 ? 6 : overlap >= 50 ? 4 : overlap >= 25 ? 2 : 0;
-  const rank = job.mode === "local" ? Math.min(100, finalRank({ vetlanda: v.score, crosstreesCiLow: fit?.ci_low ?? null, deadline: job.deadline }) + home + wanted + bridge) : finalRank({ vetlanda: v.score, crosstreesCiLow: fit?.ci_low ?? null, giftFit: gr?.gift_fit, primaryGift: gr?.primary_gift, isBig: !!company?.is_big_company, deadline: job.deadline });
+  const rank = job.mode === "local" ? (needsLicence(job.title) ? Math.min(30, finalRank({ vetlanda: v.score, crosstreesCiLow: fit?.ci_low ?? null, deadline: job.deadline })) : Math.min(100, finalRank({ vetlanda: v.score, crosstreesCiLow: fit?.ci_low ?? null, deadline: job.deadline }) + home + wanted + bridge)) : finalRank({ vetlanda: v.score, crosstreesCiLow: fit?.ci_low ?? null, giftFit: gr?.gift_fit, primaryGift: gr?.primary_gift, isBig: !!company?.is_big_company, deadline: job.deadline });
   const band = local ? localSalaryFor(occ, job.title) : salaryFor(job.title, job.description ?? "");
   const family = u.family ?? job.family_id ?? null;
   const yearsGap = u.years_required != null ? Math.max(0, u.years_required - 5) : null;

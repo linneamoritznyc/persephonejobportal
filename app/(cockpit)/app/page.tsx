@@ -44,7 +44,7 @@ export default async function Today() {
       <p className="text-sm text-muted">{status.filter(Boolean).join(" · ")}</p>
       <div className="flex flex-wrap gap-2">
         {drafts ? <a className="chip" href={gmail} target="_blank" rel="noreferrer">✉ {sv ? `${drafts} utkast väntar i Gmail` : `${drafts} drafts waiting in Gmail`}</a> : null}
-        {planDay ? <span className="chip chip-gold">{sv ? "Dag" : "Day"} {planDay.detail?.day}/10: {planDay.title.replace(/^Day \d+: /, "")}</span> : null}
+        {planDay ? <span className="chip bg-white text-ink border-white">{sv ? "Dag" : "Day"} {planDay.detail?.day}/10: {planDay.title.replace(/^Day \d+: /, "")}</span> : null}
       </div>
     </header>
   );

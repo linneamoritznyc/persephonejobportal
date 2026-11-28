@@ -16,13 +16,13 @@ const T = {
     title: "Ansökningar",
     groups: { send: "Att skicka", follow: "Följ upp", waiting: "Väntar på svar", interview: "Intervju", offer: "Erbjudande", closed: "Avslutade" } as Record<Group, string>,
     hint: { send: "Brevet är skrivet. Läs det, skicka det, tryck sedan Jag har skickat den.", follow: "Det har gått 5 dagar. Skicka en kort påminnelse.", waiting: "Skickad. Tryck när du får svar.", interview: "Du är kallad till intervju. Öva först.", offer: "Du har fått ett erbjudande!", closed: "Avslutad." } as Record<Group, string>,
-    open: "Öppna och skicka", sent: "Jag har skickat den", drop: "Ta bort", copy: "Kopiera påminnelsen", copied: "Kopierat.", followed: "Jag har följt upp", gotInterview: "Fick intervju", gotNo: "Fick nej", gotOffer: "Fick erbjudande", practice: "Öva inför intervjun", ad: "Annonsen", of: "av", prev: "Föregående", next: "Nästa", empty: "Inget här just nu.", nothing: "Inga ansökningar ännu. Skriv din första under Jobb.", match: "Match", perMonth: "kr/mån", est: "uppskattad", sentOn: "Skickad", left: "dagar kvar",
+    open: "Öppna och skicka", sent: "Jag har skickat den", drop: "Ta bort", copy: "Kopiera påminnelsen", copied: "Kopierat.", followed: "Jag har följt upp", gotInterview: "Fick intervju", gotNo: "Fick nej", gotOffer: "Fick erbjudande", practice: "Öva inför intervjun", ad: "Annonsen", of: "av", prev: "Föregående", next: "Nästa", empty: "Inget här just nu.", nothing: "Inga ansökningar ännu. Skriv din första under Jobb.", match: "Match", perMonth: "kr/mån", est: "uppskattad", sentOn: "Skickad", left: "dagar kvar", passed: "Sista ansökningsdagen har passerat",
   },
   en: {
     title: "Applications",
     groups: { send: "To send", follow: "Follow up", waiting: "Waiting for reply", interview: "Interview", offer: "Offer", closed: "Closed" } as Record<Group, string>,
     hint: { send: "The letter is written. Read it, send it, then press I sent it.", follow: "It's been 5 days. Send a short follow-up.", waiting: "Sent. Press when you hear back.", interview: "You have an interview. Practise first.", offer: "You have an offer!", closed: "Closed." } as Record<Group, string>,
-    open: "Open and send", sent: "I sent it", drop: "Remove", copy: "Copy the follow-up", copied: "Copied.", followed: "I followed up", gotInterview: "Got an interview", gotNo: "Got a no", gotOffer: "Got an offer", practice: "Practise for the interview", ad: "The ad", of: "of", prev: "Previous", next: "Next", empty: "Nothing here right now.", nothing: "No applications yet. Write your first under Jobs.", match: "Match", perMonth: "kr/month", est: "estimate", sentOn: "Sent", left: "days left",
+    open: "Open and send", sent: "I sent it", drop: "Remove", copy: "Copy the follow-up", copied: "Copied.", followed: "I followed up", gotInterview: "Got an interview", gotNo: "Got a no", gotOffer: "Got an offer", practice: "Practise for the interview", ad: "The ad", of: "of", prev: "Previous", next: "Next", empty: "Nothing here right now.", nothing: "No applications yet. Write your first under Jobs.", match: "Match", perMonth: "kr/month", est: "estimate", sentOn: "Sent", left: "days left", passed: "The deadline has passed",
   },
 };
 
@@ -67,7 +67,7 @@ export default function Steps({ cards, sv }: { cards: AppCard[]; sv: boolean }) 
                     <h2 className="display text-2xl md:text-3xl leading-tight mt-1">{card.title}</h2>
                     <p className="font-semibold text-[#9333ea] mt-1">{card.company}</p>
                     <p className="text-sm text-muted mt-0.5">{[card.place, card.appliedAt ? `${t.sentOn} ${card.appliedAt.slice(0, 10)}` : ""].filter(Boolean).join(" · ")}</p>
-                    {daysLeft != null && card.group === "send" ? <span className={`chip mt-2 ${daysLeft <= 3 ? "chip-pom" : ""}`}>{daysLeft} {t.left}</span> : null}
+                    {daysLeft != null && card.group === "send" ? <span className={`chip mt-2 ${daysLeft <= 3 ? "chip-pom" : ""}`}>{daysLeft < 0 ? t.passed : `${daysLeft} ${t.left}`}</span> : null}
                   </div>
                   <div className="text-right shrink-0 space-y-1">
                     {card.match != null ? <p className="text-2xl font-bold num">{card.match} %</p> : null}

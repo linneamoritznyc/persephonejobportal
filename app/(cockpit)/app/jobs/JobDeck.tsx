@@ -7,12 +7,12 @@ export type DeckJob = {
   id: string; title: string; company: string; place: string; deadline: string | null; employment: string; url: string | null; ad: string;
   match: number | null; matched: string[]; missing: string[]; why: string;
   payLow: number | null; payHigh: number | null; payMonthly: number | null; payFromAd: boolean; payCurrency: "SEK" | "USD";
-  saved: boolean; appStatus: string | null;
+  saved: boolean; appStatus: string | null; needsLicence?: boolean;
 };
 
 const T = {
-  sv: { title: "Jobb", fresh: "Nya", saved: "Sparade", of: "av", skills: "Dina kompetenser", more: "Visa alla", less: "Visa färre", match: "Match", has: (a: number, b: number) => `Du har ${a} av ${b} krav`, noSkills: "Annonsen listar inga krav", pay: "Lön", perMonth: "kr/mån", fromAd: "enligt annonsen", est: "uppskattad, annonsen anger ingen lön", skip: "Hoppa över", save: "Spara", unsave: "Sparad", write: "Skriv ansökan", writing: "Skriver...", open: "Öppna annonsen", undo: "Ångra", left: "dagar kvar", today: "sista dag idag", done: "Klart! Du har gått igenom alla jobb.", none: "Inga sparade jobb ännu.", keys: "Tangenter: ← hoppa över · S spara · Enter skriv ansökan", youHave: "Du har", youLack: "Saknas", drafted: "Ansökan skriven" },
-  en: { title: "Jobs", fresh: "New", saved: "Saved", of: "of", skills: "Your skills", more: "Show all", less: "Show fewer", match: "Match", has: (a: number, b: number) => `You have ${a} of ${b} requirements`, noSkills: "The ad lists no requirements", pay: "Pay", perMonth: "kr/month", fromAd: "from the ad", est: "estimate, the ad lists no salary", skip: "Skip", save: "Save", unsave: "Saved", write: "Write application", writing: "Writing...", open: "Open the ad", undo: "Undo", left: "days left", today: "closes today", done: "Done! You've been through every job.", none: "No saved jobs yet.", keys: "Keys: ← skip · S save · Enter write application", youHave: "You have", youLack: "Missing", drafted: "Application written" },
+  sv: { title: "Jobb", fresh: "Nya", saved: "Sparade", of: "av", skills: "Dina kompetenser", more: "Visa alla", less: "Visa färre", match: "Match", has: (a: number, b: number) => `Du har ${a} av ${b} krav`, noSkills: "Annonsen listar inga krav", pay: "Lön", perMonth: "kr/mån", fromAd: "enligt annonsen", est: "uppskattad, annonsen anger ingen lön", skip: "Hoppa över", save: "Spara", unsave: "Sparad", write: "Skriv ansökan", writing: "Skriver...", open: "Öppna annonsen", undo: "Ångra", left: "dagar kvar", left1: "dag kvar", licence: "Kräver utbildning eller legitimation", today: "sista dag idag", done: "Klart! Du har gått igenom alla jobb.", none: "Inga sparade jobb ännu.", keys: "Tangenter: ← hoppa över · S spara · Enter skriv ansökan", youHave: "Du har", youLack: "Saknas", drafted: "Ansökan skriven" },
+  en: { title: "Jobs", fresh: "New", saved: "Saved", of: "of", skills: "Your skills", more: "Show all", less: "Show fewer", match: "Match", has: (a: number, b: number) => `You have ${a} of ${b} requirements`, noSkills: "The ad lists no requirements", pay: "Pay", perMonth: "kr/month", fromAd: "from the ad", est: "estimate, the ad lists no salary", skip: "Skip", save: "Save", unsave: "Saved", write: "Write application", writing: "Writing...", open: "Open the ad", undo: "Undo", left: "days left", left1: "day left", licence: "Needs a degree or licence", today: "closes today", done: "Done! You've been through every job.", none: "No saved jobs yet.", keys: "Keys: ← skip · S save · Enter write application", youHave: "You have", youLack: "Missing", drafted: "Application written" },
 };
 
 function money(n: number, cur: "SEK" | "USD") {
@@ -97,7 +97,8 @@ export default function JobDeck({ jobs, skills, sv, saved, header, hideSkills = 
                 <h2 className="display text-2xl md:text-3xl leading-tight mt-1">{job.title}</h2>
                 <p className="font-semibold text-[#9333ea] mt-1">{job.company}</p>
                 <p className="text-sm text-muted mt-0.5">{[job.place, job.employment].filter(Boolean).join(" · ")}</p>
-                {daysLeft != null ? <span className={`chip mt-2 ${daysLeft <= 3 ? "chip-pom" : ""}`}>{daysLeft <= 0 ? t.today : `${daysLeft} ${t.left}`}</span> : null}
+                {daysLeft != null ? <span className={`chip mt-2 ${daysLeft <= 3 ? "chip-pom" : ""}`}>{daysLeft <= 0 ? t.today : `${daysLeft} ${daysLeft === 1 ? t.left1 : t.left}`}</span> : null}
+                {job.needsLicence ? <span className="chip chip-amber mt-2 ml-1">{t.licence}</span> : null}
                 {job.appStatus ? <span className="chip chip-green mt-2 ml-1">{t.drafted}</span> : null}
               </div>
               <div className="text-center shrink-0">
