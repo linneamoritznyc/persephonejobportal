@@ -1,6 +1,6 @@
 # Persephone: where everything is
 
-Status as of 28 November 2026. Read this first, then the files it points to.
+Status as of 28 November 2026 (updated after the vetlandajobb port). Read this first, then the files it points to.
 
 ## Repo and branch
 
@@ -79,14 +79,20 @@ Press "I sent it" afterwards. The application then moves to Applications and a f
   - the pink Platsbanken-style cockpit
   - the gifts engine
 
-## In progress / next
+## Ported from vetlandajobb
 
-- Pull the rest of the smart parts from `linneamoritznyc/vetlandajobb`:
-  - career graph and career transitions
-  - salary data
-  - JobTech skill enrichment for ads with no listed skills
-  - interview prep
-  - CV parsing
+- `lib/hunt/local.ts`: nearby towns, jobb.vetlanda.se kommun ads, Platsbanken fallback
+- `lib/career.ts` + `data/career_transitions.json`: Arbetsförmedlingen career transitions (1,246 occupations). Used for local ranking, the local job page and Discover in Lokalt mode ("Vägar till nya jobb").
+- `lib/salaryLocal.ts`: SCB salary bands by occupation for local jobs
+- `lib/hunt/enrich.ts`: JobTech JobAd Enrichments, skills for local ads that list none
+- Swedish interview practice for local jobs (`practice` in `actions.ts`)
+- Not ported, on purpose:
+  - Stripe and premium (single user)
+  - Neo4j graph (Persephone has its own PageRank graph)
+  - CV upload and parsing (her profile is seeded)
+  - the chatbot (the oracle endpoint covers it)
+
+## In progress / next
 - Linneamoritzdeveloper: a copy and upgrade of linneamoritzdev.vercel.app (not started).
 - Add `docs/context/technical-builds.md` to the facts.
 - Photo for the Swedish CV.

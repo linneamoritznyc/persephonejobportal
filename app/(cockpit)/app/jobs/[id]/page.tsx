@@ -4,6 +4,8 @@ import ScoreRing from "@/components/cockpit/ScoreRing";
 import { FAMILY, sek, days } from "@/lib/cockpit/format";
 import Editor from "./Editor";
 import { howToApply } from "@/lib/agent/draft";
+import { careerPathsFor } from "@/lib/career";
+import { localSalaryFor } from "@/lib/salaryLocal";
 
 export const metadata = { title: "Job" };
 
@@ -80,12 +82,27 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               {c?.years_gap ? <p className="text-amber">Years gap: {c.years_gap}</p> : null}
             </div>
           </div>
-          {c?.why ? <p className="text-sm text-muted mt-3">{c.why}</p> : null}
+          {c?.why ?? v?.why ? <p className="text-sm text-muted mt-3">{c?.why ?? v?.why}</p> : null}
           <div className="flex flex-wrap gap-1.5 mt-3">
             {(c?.matched ?? v?.matched ?? []).map((s: string) => <span key={s} className="chip chip-green">{s}</span>)}
             {(c?.missing_required ?? []).map((s: string) => <span key={s} className="chip chip-amber">{s}</span>)}
             {(c?.missing_preferred ?? []).map((s: string) => <span key={s} className="chip">{s}</span>)}
           </div>
+          {job.mode === "local" ? (() => {
+            const band = localSalaryFor(job.occupation, job.title);
+            const paths = careerPathsFor(job.occupation ?? "").slice(0, 6);
+            return (
+              <div className="mt-4 border-t border-line pt-3 text-sm space-y-2">
+                <p><span className="text-muted">Lön ungefär:</span> <b className="num">{band.low.toLocaleString("sv-SE")}–{band.high.toLocaleString("sv-SE")} kr/mån</b> <span className="text-muted">({band.group}, SCB riksgenomsnitt, +{band.trendPct} % på 3 år)</span></p>
+                {paths.length ? (
+                  <div>
+                    <p className="text-muted">Det här jobbet kan leda vidare till (Arbetsförmedlingen):</p>
+                    <div className="flex flex-wrap gap-1.5 mt-1">{paths.map((p) => <span key={p.occupation} className={`chip ${p.overlap >= 75 ? "chip-green" : ""}`}>{p.occupation} · {p.overlap} %</span>)}</div>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })() : null}
           {gr ? (
             <div className="mt-4 border-t border-line pt-3 text-sm">
               <p><span className="text-muted">Primary strength:</span> <b>{pro(gr.primary_gift)}</b> <span className="text-muted">· secondary:</span> {pro(gr.secondary_gift)} <span className="text-muted num">· fit {Math.round((gr.gift_fit ?? 0) * 100)}%</span></p>
