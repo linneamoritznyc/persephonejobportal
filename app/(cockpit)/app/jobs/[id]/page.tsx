@@ -74,11 +74,11 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       <section className="space-y-4 min-w-0">
         <div className="card p-4 md:p-5">
           <div className="flex items-center gap-4">
-            <ScoreRing score={c?.score != null ? Number(c.score) : null} low={c?.ci_low} high={c?.ci_high} size={92} />
+            <ScoreRing score={c?.score != null ? Number(c.score) : v?.score != null ? Number(v.score) : null} size={92} />
             <div className="text-sm space-y-1 num">
-              <p><b>crosstrees_v1</b> {c ? `${Math.round(c.score)} (95% CI ${c.ci_low}–${c.ci_high})` : "not scored yet"}</p>
-              <p><b>vetlandajobb_v1</b> {v ? Math.round(v.score) : "-"}</p>
-              <p className="text-muted">Final rank {c?.rank_score ?? v?.rank_score ?? "-"} · {FAMILY[fam]} · {sek(c?.salary_estimate_min ?? job.salary_min, c?.salary_estimate_max ?? job.salary_max)}</p>
+              <p className="text-lg"><b>Match {c ? Math.round(c.score) : v ? Math.round(v.score) : "–"} %</b></p>
+              <p className="text-lg"><b>{sek(job.salary_min ?? (c ?? v)?.salary_estimate_min, job.salary_max ?? (c ?? v)?.salary_estimate_max) || "–"}</b> <span className="text-xs text-muted">{job.salary_min || job.salary_max ? "from the ad" : "estimate, the ad lists no salary"}</span></p>
+              <p className="text-muted">{FAMILY[fam]}</p>
               {c?.years_gap ? <p className="text-amber">Years gap: {c.years_gap}</p> : null}
             </div>
           </div>

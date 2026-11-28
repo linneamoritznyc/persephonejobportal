@@ -9,8 +9,9 @@ export const FAMILY: Record<string, string> = {
 
 export function sek(min?: number | null, max?: number | null) {
   if (!min && !max) return "";
-  const k = (n: number) => Math.round(n / 1000);
-  return min && max ? `${k(min)}–${k(max)}k SEK` : `${k((min || max)!)}k SEK`;
+  // One clear monthly figure: the middle of the range, rounded to 500 kr.
+  const mid = min && max ? (min + max) / 2 : (min || max)!;
+  return `ca ${(Math.round(mid / 500) * 500).toLocaleString("sv-SE")} kr/mån`;
 }
 
 export function days(d?: string | null) {

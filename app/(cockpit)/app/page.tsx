@@ -100,7 +100,7 @@ export default async function Today() {
                   {m.family_id ? <span className="chip">{FAMILY[m.family_id]}</span> : null}
                 </div>
                 <p className="text-xs text-muted mt-2 num">
-                  Final {m.rank_score} · crosstrees {Math.round(m.score)} [{m.ci_low}–{m.ci_high}] · vetlandajobb {vmap.get(m.ps_jobs.id) ?? "-"} · {sek(m.salary_estimate_min, m.salary_estimate_max)}
+                  Match {Math.round(m.score)} % · {sek(m.salary_estimate_min, m.salary_estimate_max)}
                   {m.ps_jobs.deadline ? ` · closes ${m.ps_jobs.deadline}` : ""}
                 </p>
               </div>
