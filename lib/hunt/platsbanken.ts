@@ -54,6 +54,7 @@ function toRaw(hit: Record<string, any>): RawJob & { employment_type: string; mu
       must_have: (hit.must_have?.skills ?? []).map((s: any) => s.label),
       nice_to_have: (hit.nice_to_have?.skills ?? []).map((s: any) => s.label),
       apply_url: hit.application_details?.url ?? null,
+      apply_email: hit.application_details?.email ?? null,
       employer_url: hit.employer?.url ?? null,
     },
   };

@@ -10,7 +10,9 @@ const KINDS = [
   ["follow_up", "Follow-up"],
 ] as const;
 
-export default function Editor({ jobId, app, drafts, cvs, facts }: { jobId: string; app: any; drafts: any[]; cvs: any[]; facts: { id: string; text: string }[] }) {
+type Apply = { email: string | null; url: string | null; by: "email" | "form" };
+
+export default function Editor({ jobId, app, drafts, cvs, facts, apply, sv, company, deadline }: { jobId: string; app: any; drafts: any[]; cvs: any[]; facts: { id: string; text: string }[]; apply: Apply; sv: boolean; company: string; deadline: string | null }) {
   const router = useRouter();
   const [kind, setKind] = useState<string>("cover_letter");
   const [texts, setTexts] = useState<Record<string, string>>(Object.fromEntries(drafts.map((d) => [d.kind, d.body])));
@@ -108,13 +110,14 @@ export default function Editor({ jobId, app, drafts, cvs, facts }: { jobId: stri
         <input className="field" placeholder="Contact LinkedIn URL" value={contact.li} onChange={(e) => setContact((c) => ({ ...c, li: e.target.value }))} onBlur={() => updateContact(app.id, contact.name, contact.li)} />
       </div>
 
-      <div className="flex flex-wrap gap-2 pt-1">
-        <button className="btn btn-primary" disabled={pending} onClick={() => start(async () => {
+      <ApplyPanel app={app} apply={apply} sv={sv} company={company} deadline={deadline} letter={texts.cover_letter ?? ""} pending={pending}
+        onGmail={() => start(async () => {
           const r = await saveToGmail(app.id);
-          r.ok ? say("Draft saved. Open Gmail to send.", undefined, "https://mail.google.com/mail/u/?authuser=linneamoritzcv@gmail.com#drafts") : say(r.error, (r as any).sentence);
-        })}>{pending ? "Saving..." : "Save to Gmail drafts"}</button>
-        <button className="btn btn-ghost" disabled={pending || app.status === "sent"} onClick={() => start(async () => { await markSent(app.id); say("Marked sent. A follow-up draft is ready for day 5."); router.refresh(); })}>{app.status === "sent" ? "Sent" : "I sent it"}</button>
-      </div>
+          r.ok ? say(apply.email ? `Draft saved, addressed to ${apply.email}. Open Gmail, read it, press Send.` : "Draft saved. Open Gmail to send.", undefined, "https://mail.google.com/mail/u/?authuser=linneamoritzcv@gmail.com#drafts") : say(r.error, (r as any).sentence);
+        })}
+        onSent={() => start(async () => { await markSent(app.id); say("Marked sent. A follow-up draft is ready for day 5."); router.refresh(); })}
+        onCopy={(t: string) => navigator.clipboard.writeText(t).then(() => say("Copied."))}
+      />
 
       {toast ? (
         <div role="status" className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 card px-4 py-3 text-sm shadow-xl z-30 max-w-md">
@@ -122,6 +125,38 @@ export default function Editor({ jobId, app, drafts, cvs, facts }: { jobId: stri
           {toast.bad ? <p className="mt-1 text-pom">“{toast.bad}”</p> : null}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** Step by step: how this employer takes applications, and everything needed to apply from here. */
+function ApplyPanel({ app, apply, sv, company, deadline, letter, pending, onGmail, onSent, onCopy }: { app: any; apply: Apply; sv: boolean; company: string; deadline: string | null; letter: string; pending: boolean; onGmail: () => void; onSent: () => void; onCopy: (t: string) => void }) {
+  const sent = app.status === "sent";
+  const t = sv
+    ? { h: "Ansök", how: apply.by === "email" ? `${company} tar emot ansökningar via e-post` : `${company} tar emot ansökningar på sin webbplats`, s1: "1. Läs igenom brevet ovan", gmail: "Spara som utkast i Gmail", form: "Öppna ansökan", cv: "Ladda ner CV", lt: "Ladda ner personligt brev", copy: "Kopiera brevet", s3: apply.by === "email" ? "3. Öppna Gmail och tryck Skicka" : "3. Ladda upp CV och brev i formuläret och skicka", done: sent ? "Skickad" : "Jag har skickat den", dl: "Sista ansökningsdag" }
+    : { h: "Apply", how: apply.by === "email" ? `${company} takes applications by email` : `${company} takes applications on their site`, s1: "1. Read the letter above once more", gmail: "Save as Gmail draft", form: "Open the application", cv: "Download CV", lt: "Download cover letter", copy: "Copy letter", s3: apply.by === "email" ? "3. Open Gmail and press Send" : "3. Upload the CV and letter in their form and submit", done: sent ? "Sent" : "I sent it", dl: "Deadline" };
+  return (
+    <div className="rounded-2xl border border-[#c7d2fe] bg-gradient-to-br from-[#eef2ff] via-[#faf5ff] to-[#fdf2f8] p-4 space-y-3">
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h3 className="display text-xl">{t.h}</h3>
+        <p className="text-sm text-muted">{t.how}{apply.email ? `: ${apply.email}` : ""}</p>
+        {deadline ? <p className="text-xs text-muted ml-auto">{t.dl} {deadline}</p> : null}
+      </div>
+      <p className="text-sm">{t.s1}</p>
+      <div className="flex flex-wrap gap-2">
+        <span className="text-sm self-center">2.</span>
+        {apply.by === "email" ? (
+          <button className="btn btn-primary" disabled={pending} onClick={onGmail}>{pending ? "..." : t.gmail}</button>
+        ) : apply.url ? (
+          <a className="btn btn-primary" href={apply.url} target="_blank" rel="noreferrer">{t.form}</a>
+        ) : null}
+        <a className="btn btn-ghost" href={`/api/cockpit/cv/${app.cv_version ?? "1S"}`} target="_blank" rel="noreferrer">{t.cv}</a>
+        <a className="btn btn-ghost" href={`/api/cockpit/letter/${app.id}`} target="_blank" rel="noreferrer">{t.lt}</a>
+        {apply.by === "form" ? <button className="btn btn-ghost" onClick={() => onCopy(letter)}>{t.copy}</button> : null}
+        {apply.by === "form" ? <button className="btn btn-ghost" disabled={pending} onClick={onGmail}>{t.gmail}</button> : null}
+      </div>
+      <p className="text-sm">{t.s3}</p>
+      <button className="btn btn-ghost" disabled={pending || sent} onClick={onSent}>{t.done}</button>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { db } from "@/lib/supabase/admin";
 import ScoreRing from "@/components/cockpit/ScoreRing";
 import { FAMILY, sek, days } from "@/lib/cockpit/format";
 import Editor from "./Editor";
+import { howToApply } from "@/lib/agent/draft";
 
 export const metadata = { title: "Job" };
 
@@ -97,7 +98,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           {skills?.length ? <p className="text-xs text-muted mt-3">Ad skills: {skills.map((s: any) => `${s.skill_name} (${s.importance}${s.years_required ? `, ${s.years_required}y` : ""})`).join(", ")}</p> : null}
         </div>
 
-        <Editor jobId={id} app={app} drafts={drafts ?? []} cvs={cvs ?? []} facts={facts ?? []} />
+        <Editor jobId={id} app={app} drafts={drafts ?? []} cvs={cvs ?? []} facts={facts ?? []} apply={howToApply(job)} sv={job.mode === "local"} company={job.company_name} deadline={job.deadline} />
 
         <div className="card p-4 md:p-5">
           <h2 className="display text-2xl">Interview prep</h2>
