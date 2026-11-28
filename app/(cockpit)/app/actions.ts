@@ -177,11 +177,13 @@ export async function markSent(applicationId: string): Promise<R> {
   const sb = db();
   const now = new Date();
   const follow = new Date(now.getTime() + 5 * 86_400_000);
-  const { data: app } = await sb.from("ps_applications").update({ status: "sent", applied_at: now.toISOString(), follow_up_at: follow.toISOString(), stage_changed_at: now.toISOString(), next_action: "Follow up on " + follow.toISOString().slice(0, 10) }).eq("id", applicationId).select("job_id,ps_jobs(title,company_name)").single();
+  const { data: app } = await sb.from("ps_applications").update({ status: "sent", applied_at: now.toISOString(), follow_up_at: follow.toISOString(), stage_changed_at: now.toISOString(), next_action: "Follow up on " + follow.toISOString().slice(0, 10) }).eq("id", applicationId).select("job_id,ps_jobs(title,company_name,mode)").single();
   await sb.from("ps_events").insert({ kind: "sent", application_id: applicationId, job_id: app?.job_id, detail: { by: "manual" } });
   const j: any = (app as any)?.ps_jobs;
-  const tmpl = "Hi {name}, following up on my application for " + (j?.title ?? "the role") + ". Since applying I built {demo} for your team: {link}. Happy to walk you through it.";
-  await sb.from("ps_drafts").upsert({ application_id: applicationId, kind: "follow_up", subject: `Re: ${j?.title ?? ""} - Linnea Moritz`, body: tmpl }, { onConflict: "application_id,kind" });
+  const body = j?.mode === "local"
+    ? `Hej!\n\nJag skickade nyligen en ansökan till tjänsten som ${String(j?.title ?? "").toLowerCase()} hos ${j?.company_name}. Jag vill bara höra av mig och säga att jag fortfarande är mycket intresserad. Hör gärna av er om ni vill veta mer.\n\nMed vänliga hälsningar,\nLinnea Moritz\n0761166109`
+    : `Hi,\n\nI applied for the ${j?.title} role at ${j?.company_name} last week and wanted to follow up. I'm still very interested and would be glad to talk whenever it suits you.\n\nBest regards,\nLinnea Moritz\n+46 76 116 61 09\nlinneamoritzdev.vercel.app`;
+  await sb.from("ps_drafts").upsert({ application_id: applicationId, kind: "follow_up", subject: j?.mode === "local" ? `Ang. min ansökan: ${j?.title}` : `Re: ${j?.title ?? ""} - Linnea Moritz`, body }, { onConflict: "application_id,kind" });
   revalidatePath("/app/applications");
   return { ok: true };
 }
@@ -199,6 +201,15 @@ export async function moveApplication(applicationId: string, status: string): Pr
   if (status === "interview" || status === "offer" || status === "rejected") patch.replied_at = new Date().toISOString();
   const { data } = await sb.from("ps_applications").update(patch).eq("id", applicationId).select("job_id").single();
   await sb.from("ps_events").insert({ kind: `moved:${status}`, application_id: applicationId, job_id: data?.job_id });
+  revalidatePath("/app/applications");
+  return { ok: true };
+}
+
+/** She followed up: stop nagging, wait for a reply. */
+export async function followedUp(applicationId: string): Promise<R> {
+  await requireOwner();
+  await db().from("ps_applications").update({ follow_up_at: null, next_action: "Waiting for a reply" }).eq("id", applicationId);
+  await db().from("ps_events").insert({ kind: "followed_up", application_id: applicationId });
   revalidatePath("/app/applications");
   return { ok: true };
 }
