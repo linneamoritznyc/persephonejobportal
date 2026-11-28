@@ -1,6 +1,6 @@
 # Persephone: where everything is
 
-Status as of 28 November 2026 (updated after the vetlandajobb port). Read this first, then the files it points to.
+Status as of 28 November 2026 (evening). Read this first, then the files it points to.
 
 ## Repo and branch
 
@@ -50,7 +50,8 @@ Press "I sent it" afterwards. The application then moves to Applications and a f
 | API routes | `app/api/cron/daily`, `app/api/oracle` (admin tool endpoint), `app/api/cockpit/cv/[code]` and `app/api/cockpit/letter/[id]` (PDFs), `app/api/cockpit/run` |
 | Daily agent | `lib/agent/`: `run.ts` (orchestrates), `hunt.ts`, `understand.ts` (Haiku reads the ad), `score.ts`, `write.ts` (Sonnet letters, fact checks), `draft.ts` (Gmail drafts, PDFs, how to apply), `brief.ts`, `discover.ts` |
 | Job sources | `lib/hunt/`: `platsbanken.ts`, `local.ts` (Vetlanda and nearby towns, kommun site), `us.ts`, `careers/`, `addByUrl.ts` |
-| Scoring | `lib/score/` (vetlandajobb set overlap, crosstrees TF-IDF with Wilson CI, final rank), `lib/gifts/pagerank.ts` |
+| Scoring | `lib/score/` (set overlap, TF-IDF fit with Wilson CI, final rank), `lib/gifts/pagerank.ts`, `lib/career.ts`. Screens show one Match %. |
+| Her availability | `lib/availability.ts`: start = next working day after applying, any hours, part-time or full-time |
 | Her profile (source of truth) | `lib/seed/profile.ts` (experiences, facts, gifts, stories, target companies, writing rules), `lib/seed/local.ts` (Swedish local CV) |
 | CVs and PDFs | `lib/cv.ts` (19 CV variants: 6 role families × Swedish-English/Swedish/US, plus 5T and L), `lib/pdf.ts` |
 | Safety rules | `lib/guard.ts` (banned terms, blocked companies, style lint: no em dashes etc.) |
@@ -64,11 +65,21 @@ Press "I sent it" afterwards. The application then moves to Applications and a f
 
 - **Never send email.** Drafts only.
 - **Never write the banned terms or company** in `lib/guard.ts`.
-- **Jobs:** no gig platforms. Full-time permanent jobs only on the Stockholm track.
+- **Jobs:** no gig platforms. Stockholm track keeps permanent roles, part-time or full-time.
+- **Her facts:** lives in Vetlanda; starts the next working day after applying; any hours. Never write "immediately"; write the date.
+- **Never mention Crosstrees** anywhere (banned term).
 - **Style:** no em dashes.
 - **Claims:** never claim Norwegian or Danish. Never call her own projects client work. Never mention lead scoring.
 
 ## Recent work (newest first)
+
+- **28 Nov, evening:**
+  - Jobs, Today and Applications are calm one-at-a-time screens, like Platsbanken.ai.
+  - Match % and monthly pay are shown in plain words.
+  - Her availability and location rules are in.
+  - The technical-builds facts are added.
+  - Swedish screens in Lokalt mode.
+  - The CHANGELOG, DEPLOY and GIFTS_ENGINE docs are written.
 
 - **28 Nov:** an Apply step on every job: email or form, CV and letter downloads.
 - **24 Nov:** Local mode widened to the towns around Vetlanda, plus the kommun's own job site and a backup Platsbanken source (both ported from the `vetlandajobb` repo). Mode buttons are now Lokalt on the left and Tech & AI on the right. Marketing and contract roles added to the US search.
@@ -93,6 +104,6 @@ Press "I sent it" afterwards. The application then moves to Applications and a f
   - the chatbot (the oracle endpoint covers it)
 
 ## In progress / next
-- Linneamoritzdeveloper: a copy and upgrade of linneamoritzdev.vercel.app (not started).
-- Add `docs/context/technical-builds.md` to the facts.
-- Photo for the Swedish CV.
+- A photo for the Swedish CV (waiting for one from Linnea).
+- Linneamoritzdeveloper portfolio: Linnea will do this later in another repo. It is not part of this repo.
+- More docs: `docs/CHANGELOG.md`, `docs/DEPLOY.md`, `docs/GIFTS_ENGINE.md`.
