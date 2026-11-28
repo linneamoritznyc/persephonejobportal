@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { skipJob, saveForLater, draftJob } from "../actions";
 
@@ -20,7 +20,7 @@ function money(n: number, cur: "SEK" | "USD") {
   return n.toLocaleString("sv-SE");
 }
 
-export default function JobDeck({ jobs, skills, sv, saved }: { jobs: DeckJob[]; skills: string[]; sv: boolean; saved: boolean }) {
+export default function JobDeck({ jobs, skills, sv, saved, header, hideSkills = false, doneNote }: { jobs: DeckJob[]; skills: string[]; sv: boolean; saved: boolean; header?: ReactNode; hideSkills?: boolean; doneNote?: ReactNode }) {
   const t = sv ? T.sv : T.en;
   const router = useRouter();
   const [i, setI] = useState(0);
@@ -65,25 +65,26 @@ export default function JobDeck({ jobs, skills, sv, saved }: { jobs: DeckJob[]; 
 
   return (
     <div className="space-y-5 max-w-4xl mx-auto">
-      <header className="flex flex-wrap items-end gap-3">
+      {header ?? <header className="flex flex-wrap items-end gap-3">
         <h1 className="display text-4xl mr-auto">{t.title}</h1>
         <nav className="flex gap-1 rounded-2xl bg-white/70 p-1 border border-line">
           <a href="/app/jobs" className={`px-3 py-1.5 rounded-xl text-sm ${!saved ? "bg-[#4f46e5] text-white" : "text-muted"}`}>{t.fresh}</a>
           <a href="/app/jobs?view=saved" className={`px-3 py-1.5 rounded-xl text-sm ${saved ? "bg-[#4f46e5] text-white" : "text-muted"}`}>{t.saved}</a>
         </nav>
-      </header>
+      </header>}
 
-      <section className="card p-4">
+      {hideSkills ? null : <section className="card p-4">
         <p className="text-xs uppercase tracking-widest text-muted mb-2">{t.skills}</p>
         <div className="flex flex-wrap gap-1.5">
           {shownSkills.map((s) => <span key={s} className={`chip ${lowerMatched.has(s.toLowerCase()) ? "chip-green" : ""}`}>{s}</span>)}
           {skills.length > 18 ? <button className="chip" onClick={() => setAllSkills((v) => !v)}>{allSkills ? t.less : `${t.more} (${skills.length})`}</button> : null}
         </div>
-      </section>
+      </section>}
 
       {!job ? (
         <div className="card p-10 text-center">
           <p className="text-lg font-semibold">{saved ? t.none : t.done}</p>
+          {doneNote}
           {gone.length ? <button className="btn btn-ghost mt-4" onClick={undo}>{t.undo}</button> : null}
         </div>
       ) : (
