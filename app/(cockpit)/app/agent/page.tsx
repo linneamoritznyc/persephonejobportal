@@ -29,40 +29,48 @@ export default async function Agent() {
     deployment(),
   ]);
   const paused = settings?.find((s: any) => s.key === "cron_paused")?.value === true;
+  const last = runs?.[0];
+  const when = (d: string) => new Date(d).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "medium", timeStyle: "short" });
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-4xl mx-auto">
       <header>
         <h1 className="display text-4xl">Agent</h1>
-        <p className="text-muted text-sm mt-1">Runs every day at 06:30 Stockholm time. Drafts only: Persephone never sends email. Gmail drafts: {draftsConfigured() ? "on" : "off until the app password is added"}.</p>
-        {dep ? <p className="text-xs text-muted mt-1">Deployment: {dep.state ?? dep.readyState} · {new Date(dep.created).toLocaleString("en-GB")} · {dep.url}</p> : null}
+        <p className="text-muted text-sm mt-1">Every morning at 06:30 it finds new jobs, matches them to you and writes the best applications. It only saves drafts. It never sends email.</p>
       </header>
+      <section className="card p-4 md:p-5">
+        {last ? (
+          <p className="text-base">
+            Last run {when(last.started_at)}: <b>{last.jobs_found}</b> jobs looked at, <b>{last.jobs_new}</b> new, <b>{last.drafts_created}</b> applications written{last.gmail_drafts ? `, ${last.gmail_drafts} saved in Gmail` : ""}.
+            {(last.errors ?? []).length ? <span className="text-pom"> {(last.errors ?? []).length} problems, see the log below.</span> : null}
+          </p>
+        ) : <p>No runs yet.</p>}
+        <p className="text-xs text-muted mt-1">Gmail drafts: {draftsConfigured() ? "on" : "off until the app password is added"}{paused ? " · Paused" : ""}{dep ? ` · Site version ${new Date(dep.created).toLocaleDateString("sv-SE")}` : ""}</p>
+      </section>
       <AgentControls paused={paused} sources={sources ?? []} families={families ?? []} />
       {brief ? (
-        <section className="card p-4 md:p-5">
-          <h2 className="display text-2xl">{brief.subject}</h2>
+        <details className="card p-4 md:p-5">
+          <summary className="cursor-pointer display text-2xl">{brief.subject}</summary>
           <pre className="whitespace-pre-wrap text-sm mt-2 font-sans">{brief.body}</pre>
-        </section>
+        </details>
       ) : null}
-      <section className="card p-4 md:p-5 overflow-x-auto">
-        <h2 className="display text-2xl">Last 30 runs</h2>
+      <details className="card p-4 md:p-5 overflow-x-auto">
+        <summary className="cursor-pointer display text-2xl">Run log</summary>
         <table className="w-full text-sm mt-3 num">
           <thead className="text-muted text-xs text-left">
-            <tr><th className="py-1">Started</th><th>Trigger</th><th>Status</th><th>Found</th><th>New</th><th>Scored</th><th>Drafts</th><th>Gmail</th><th>Guard</th><th>Cost</th><th>Errors</th></tr>
+            <tr><th className="py-1">Started</th><th>Looked at</th><th>New</th><th>Matched</th><th>Written</th><th>Gmail</th><th>Cost</th><th>Log</th></tr>
           </thead>
           <tbody>
             {(runs ?? []).map((r: any) => (
               <tr key={r.id} className="border-t border-line align-top">
-                <td className="py-2 pr-2 whitespace-nowrap">{new Date(r.started_at).toLocaleString("en-GB", { timeZone: "Europe/Stockholm" })}</td>
-                <td>{r.trigger}{r.dry_run ? " (dry)" : ""}</td>
-                <td>{r.status}</td>
-                <td>{r.jobs_found}</td><td>{r.jobs_new}</td><td>{r.matches_created}</td><td>{r.drafts_created}</td><td>{r.gmail_drafts}</td><td>{r.guard_rejections}</td>
-                <td>${Number(r.cost_usd).toFixed(3)}</td>
-                <td className="max-w-xs"><details><summary className="cursor-pointer text-muted">{(r.errors ?? []).length} errors, log</summary><pre className="whitespace-pre-wrap text-xs mt-1 font-sans">{[...(r.log ?? []), ...(r.errors ?? [])].join("\n")}</pre></details></td>
+                <td className="py-2 pr-2 whitespace-nowrap">{when(r.started_at)}</td>
+                <td>{r.jobs_found}</td><td>{r.jobs_new}</td><td>{r.matches_created}</td><td>{r.drafts_created}</td><td>{r.gmail_drafts}</td>
+                <td>${Number(r.cost_usd).toFixed(2)}</td>
+                <td className="max-w-xs"><details><summary className="cursor-pointer text-muted">{(r.errors ?? []).length ? `${(r.errors ?? []).length} problems` : "open"}</summary><pre className="whitespace-pre-wrap text-xs mt-1 font-sans">{[...(r.log ?? []), ...(r.errors ?? [])].join("\n")}</pre></details></td>
               </tr>
             ))}
           </tbody>
         </table>
-      </section>
+      </details>
     </div>
   );
 }

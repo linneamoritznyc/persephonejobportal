@@ -1,6 +1,7 @@
 /** Pushes an application's email into Gmail Drafts with the CV and cover letter PDFs attached. */
 import { saveDraft, draftsConfigured } from "../mail/imapDraft";
 import { renderLetter } from "../pdf";
+import { refreshStartDate } from "../availability";
 import { assertNoBannedTerms } from "../guard";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -28,11 +29,11 @@ export async function letterPdfFor(sb: SupabaseClient, applicationId: string) {
   const sv = job.mode === "local";
   const pdf = await renderLetter({
     name: "Linnea Moritz",
-    contact: sv ? "Vetlanda  |  linneamoritzcv@gmail.com" : "Stockholm  |  linneamoritzcv@gmail.com  |  linkedin.com/in/linneamoritz  |  github.com/linneamoritznyc",
+    contact: sv ? "Vetlanda  |  linneamoritzcv@gmail.com" : "Vetlanda, Sweden  |  linneamoritzcv@gmail.com  |  linkedin.com/in/linneamoritz  |  github.com/linneamoritznyc",
     date: new Date().toLocaleDateString(sv ? "sv-SE" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Stockholm" }),
     company: job.company_name,
     role: job.title,
-    body: letter.body,
+    body: refreshStartDate(letter.body),
   });
   return { pdf: Buffer.from(pdf), filename: sv ? `Linnea Moritz - Personligt brev - ${job.company_name}.pdf` : `Linnea Moritz - Cover letter - ${job.company_name}.pdf`, cv: app.cv_version ?? "1S" };
 }
@@ -49,17 +50,17 @@ export async function pushApplicationDraft(sb: SupabaseClient, applicationId: st
   const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Stockholm" });
   const letterPdf = await renderLetter({
     name: "Linnea Moritz",
-    contact: job.mode === "local" ? "Vetlanda  |  linneamoritzcv@gmail.com" : "Stockholm  |  linneamoritzcv@gmail.com  |  linkedin.com/in/linneamoritz  |  github.com/linneamoritznyc",
+    contact: job.mode === "local" ? "Vetlanda  |  linneamoritzcv@gmail.com" : "Vetlanda, Sweden  |  linneamoritzcv@gmail.com  |  linkedin.com/in/linneamoritz  |  github.com/linneamoritznyc",
     date: job.mode === "local" ? new Date().toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Stockholm" }) : date,
     company: job.company_name,
     role: job.title,
-    body: letter.body,
+    body: refreshStartDate(letter.body),
   });
   const cv = await cvPdf(sb, app.cv_version ?? "1S");
   const sv = job.mode === "local";
   const attachments: { filename: string; content: Buffer }[] = [{ filename: sv ? `Linnea Moritz - Personligt brev - ${job.company_name}.pdf` : `Linnea Moritz - Cover letter - ${job.company_name}.pdf`, content: Buffer.from(letterPdf) }];
   if (cv) attachments.push({ filename: `Linnea Moritz - CV.pdf`, content: cv });
-  const res = await saveDraft({ to: howToApply(job).email, subject: email.subject ?? `${job.title} - Linnea Moritz`, text: email.body, attachments, dryRun: opts.dryRun });
+  const res = await saveDraft({ to: howToApply(job).email, subject: email.subject ?? `${job.title} - Linnea Moritz`, text: refreshStartDate(email.body), attachments, dryRun: opts.dryRun });
   await sb.from("ps_drafts").update({ gmail_draft_uid: `${res.mailbox}:${res.uid}`, gmail_drafted_at: new Date().toISOString(), label: res.mailbox }).eq("id", email.id);
   await sb.from("ps_events").insert({ kind: opts.dryRun ? "gmail_test_draft" : "gmail_draft", job_id: app.job_id, application_id: app.id, detail: res });
   return { ok: true as const, ...res };

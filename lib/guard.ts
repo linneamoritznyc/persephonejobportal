@@ -14,6 +14,7 @@ export const BANNED_TERMS = [
   "VCGenius",
   "venture studio",
   "Silicon Valley studio",
+  "Crosstrees",
 ];
 // banned-terms-list:end
 
@@ -31,7 +32,7 @@ export const BLOCKED_COMPANIES = [
 ];
 
 export const GIG_TITLE = /\b(rater|annotator|annotation|ai trainer|data label(l)?ing|prompt writer|freelance ai)\b/i;
-export const NON_PERMANENT = /\b(contract(or)?|freelance|frilans|interim|konsultuppdrag|bemanning|staffing|temporary|vikariat|visstid|tidsbegr[äa]nsad|part[- ]time|deltid|internship|praktik|summer job|sommarjobb)\b/i;
+export const NON_PERMANENT = /\b(contract(or)?|freelance|frilans|interim|konsultuppdrag|bemanning|staffing|temporary|vikariat|visstid|tidsbegr[äa]nsad|internship|praktik|summer job|sommarjobb)\b/i;
 
 export class BannedTermError extends Error {
   constructor(public term: string) {

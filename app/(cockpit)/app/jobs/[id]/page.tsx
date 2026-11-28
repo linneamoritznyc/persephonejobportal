@@ -4,6 +4,7 @@ import ScoreRing from "@/components/cockpit/ScoreRing";
 import { FAMILY, sek, days } from "@/lib/cockpit/format";
 import Editor from "./Editor";
 import { howToApply } from "@/lib/agent/draft";
+import { refreshStartDate } from "@/lib/availability";
 import { careerPathsFor } from "@/lib/career";
 import { localSalaryFor } from "@/lib/salaryLocal";
 
@@ -35,7 +36,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
     sb.from("ps_matches").select("*").eq("job_id", id),
     sb.from("ps_job_skills").select("skill_name,importance,years_required").eq("job_id", id),
     sb.from("ps_applications").select("*").eq("job_id", id).maybeSingle(),
-    sb.from("ps_cv_versions").select("code,name,lead_line,family,register").not("family", "is", null).order("code"),
+    sb.from("ps_cv_versions").select("code,name,lead_line,family,register").order("code"),
     sb.from("ps_gifts").select("id,name,professional_language,story_ids"),
     job.company_id ? sb.from("ps_companies").select("*").eq("id", job.company_id).maybeSingle() : Promise.resolve({ data: null } as any),
   ]);
@@ -62,8 +63,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           <p className="text-sm text-muted">{job.company_name} · {job.location || "Stockholm"} · {job.employment_type ?? "Permanent, full-time"}</p>
           <h1 className="display text-3xl md:text-4xl mt-1">{job.title}</h1>
           <div className="flex flex-wrap gap-2 mt-3">
-            {job.url ? <a className="btn btn-ghost" href={job.url} target="_blank" rel="noreferrer">Original ad</a> : null}
-            {d != null ? <span className={`chip num ${d <= 3 ? "chip-pom" : ""}`}>Deadline {job.deadline} · {d} days</span> : <span className="chip">{job.status === "rolling" ? "Rolling" : "No deadline listed"}</span>}
+            {job.url ? <a className="btn btn-ghost" href={job.url} target="_blank" rel="noreferrer">{job.mode === "local" ? "Originalannons" : "Original ad"}</a> : null}
+            {d != null ? <span className={`chip num ${d <= 3 ? "chip-pom" : ""}`}>{job.mode === "local" ? `Sista dag ${job.deadline} · ${d} dagar` : `Deadline ${job.deadline} · ${d} days`}</span> : <span className="chip">{job.mode === "local" ? "Inget slutdatum" : job.status === "rolling" ? "Rolling" : "No deadline listed"}</span>}
             {company?.is_big_company ? <span className="chip chip-gold">Big company +10</span> : null}
             {company?.contact_name ? <span className="chip">Contact: {company.contact_name} {company.contact_email ? `(${company.contact_email})` : ""}</span> : null}
           </div>
@@ -115,7 +116,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           {skills?.length ? <p className="text-xs text-muted mt-3">Ad skills: {skills.map((s: any) => `${s.skill_name} (${s.importance}${s.years_required ? `, ${s.years_required}y` : ""})`).join(", ")}</p> : null}
         </div>
 
-        <Editor jobId={id} app={app} drafts={drafts ?? []} cvs={cvs ?? []} facts={facts ?? []} apply={howToApply(job)} sv={job.mode === "local"} company={job.company_name} deadline={job.deadline} />
+        <Editor jobId={id} app={app} drafts={(drafts ?? []).map((d: any) => ({ ...d, body: refreshStartDate(d.body ?? "") }))} cvs={(cvs ?? []).filter((c: any) => (job.mode === "local" ? c.code === "L" : c.code !== "L"))} facts={facts ?? []} apply={howToApply(job)} sv={job.mode === "local"} company={job.company_name} deadline={job.deadline} />
 
         <div className="card p-4 md:p-5">
           <h2 className="display text-2xl">Interview prep</h2>

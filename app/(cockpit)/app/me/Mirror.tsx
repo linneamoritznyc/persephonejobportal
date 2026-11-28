@@ -3,19 +3,21 @@ import { useMemo, useState, useTransition } from "react";
 import { saveExperience, saveFact, saveGiftEvidence, saveCvSummary } from "../actions";
 import { findBannedTerm, lintStyle } from "@/lib/guard";
 
-const TABS = ["Portfolio cards", "Facts", "Stories", "CVs", "Strengths", "Skills", "Rules"] as const;
+const TABS = ["Skills", "CVs", "Facts", "Stories", "Portfolio cards", "Strengths", "Rules"] as const;
+const SV: Record<(typeof TABS)[number], string> = { Skills: "Kompetenser", CVs: "CV", Facts: "Fakta", Stories: "Berättelser", "Portfolio cards": "Portfolio", Strengths: "Styrkor", Rules: "Regler" };
 
-export default function Mirror(p: { exps: any[]; facts: any[]; stories: any[]; cvs: any[]; rules: any[]; gifts: any[]; skills: any[] }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Portfolio cards");
+export default function Mirror(p: { sv: boolean; exps: any[]; facts: any[]; stories: any[]; cvs: any[]; rules: any[]; gifts: any[]; skills: any[] }) {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Skills");
+  const tabs = p.sv ? (["Skills", "CVs", "Facts"] as const) : TABS;
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const say = (m: string) => { setMsg(m); setTimeout(() => setMsg(""), 4000); };
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-1">{TABS.map((t) => <button key={t} onClick={() => setTab(t)} className={`btn ${tab === t ? "btn-primary" : "btn-ghost"}`}>{t}</button>)}</div>
+      <div className="flex flex-wrap gap-1">{tabs.map((t) => <button key={t} onClick={() => setTab(t)} className={`btn ${tab === t ? "btn-primary" : "btn-ghost"}`}>{p.sv ? SV[t] : t}</button>)}</div>
       {msg ? <p className="text-sm text-gold">{msg}</p> : null}
       {tab === "Portfolio cards" ? <Cards exps={p.exps} gifts={p.gifts} onSave={(id, patch) => start(async () => { const r = await saveExperience(id, patch); say(r.ok ? "Saved. The public portfolio updates in seconds." : r.error); })} /> : null}
-      {tab === "Facts" ? <Facts facts={p.facts} onSave={(id, t) => start(async () => { const r = await saveFact(id, t); say(r.ok ? "Fact saved." : r.error); })} /> : null}
+      {tab === "Facts" ? <Facts sv={p.sv} facts={p.facts} onSave={(id, t) => start(async () => { const r = await saveFact(id, t); say(r.ok ? "Fact saved." : r.error); })} /> : null}
       {tab === "Stories" ? (
         <div className="grid gap-3 md:grid-cols-2">
           {p.stories.filter((s) => !s.tags?.includes("practice")).map((s) => (
@@ -33,7 +35,7 @@ export default function Mirror(p: { exps: any[]; facts: any[]; stories: any[]; c
               <p className="font-medium">{c.code}: {c.name}</p>
               <input name="s" className="field" defaultValue={c.summary ?? c.lead_line} />
               <div className="flex gap-2">
-                <button className="btn btn-ghost">Save summary line</button>
+                <button className="btn btn-ghost">{p.sv ? "Spara" : "Save summary line"}</button>
                 {c.pdf_path ? <a className="btn btn-ghost" href={`/api/cockpit/cv/${c.code}`} target="_blank" rel="noreferrer">PDF</a> : null}
               </div>
             </form>
@@ -53,7 +55,10 @@ export default function Mirror(p: { exps: any[]; facts: any[]; stories: any[]; c
         </div>
       ) : null}
       {tab === "Skills" ? (
-        <div className="card p-4 flex flex-wrap gap-1.5">{p.skills.map((s) => <span key={s.name} className={`chip ${String(s.category).startsWith("legacy") ? "" : "chip-green"}`}>{s.name}</span>)}</div>
+        <div className="card p-4">
+          <p className="text-sm text-muted mb-3">{p.sv ? `${p.skills.length} kompetenser. Jobben matchas mot de här; strongest först.`.replace("strongest först", "starkast först") : `${p.skills.length} skills. Jobs are matched against these, strongest first.`}</p>
+          <div className="flex flex-wrap gap-1.5">{p.skills.map((s) => <span key={s.name} className={`chip ${(s.level ?? 3) >= 4 ? "chip-green" : ""}`}>{s.name}</span>)}</div>
+        </div>
       ) : null}
       {tab === "Rules" ? (
         <div className="card p-4 space-y-2 text-sm">
@@ -115,19 +120,19 @@ function Cards({ exps, gifts, onSave }: { exps: any[]; gifts: any[]; onSave: (id
   );
 }
 
-function Facts({ facts, onSave }: { facts: any[]; onSave: (id: string, text: string) => void }) {
+function Facts({ facts, onSave, sv }: { facts: any[]; onSave: (id: string, text: string) => void; sv: boolean }) {
   const [q, setQ] = useState("");
   const [legacy, setLegacy] = useState(false);
   const list = facts.filter((f) => (legacy || !f.tags?.includes("legacy")) && f.text.toLowerCase().includes(q.toLowerCase()));
   return (
     <div className="space-y-2">
-      <div className="flex gap-2 items-center"><input className="field" placeholder="Search facts" value={q} onChange={(e) => setQ(e.target.value)} /><label className="text-sm flex gap-2 whitespace-nowrap"><input type="checkbox" checked={legacy} onChange={(e) => setLegacy(e.target.checked)} /> Show legacy</label></div>
-      <p className="text-xs text-muted">{list.length} facts. Letters may only use these.</p>
+      <div className="flex gap-2 items-center"><input className="field" placeholder={sv ? "Sök" : "Search facts"} value={q} onChange={(e) => setQ(e.target.value)} /><label className="text-sm flex gap-2 whitespace-nowrap"><input type="checkbox" checked={legacy} onChange={(e) => setLegacy(e.target.checked)} /> Show legacy</label></div>
+      <p className="text-xs text-muted">{sv ? `${list.length} fakta. Breven får bara använda dessa.` : `${list.length} facts. Letters may only use these.`}</p>
       {list.slice(0, 150).map((f) => (
         <form key={f.id} className="card p-3 flex gap-2 items-start" action={(fd) => onSave(f.id, String(fd.get("t")))}>
           <span className="chip shrink-0">{f.id}</span>
           <textarea name="t" className="field text-sm min-h-14" defaultValue={f.text} />
-          <button className="btn btn-ghost shrink-0">Save</button>
+          <button className="btn btn-ghost shrink-0">{sv ? "Spara" : "Save"}</button>
         </form>
       ))}
     </div>

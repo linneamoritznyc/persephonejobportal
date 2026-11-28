@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { draftJob, saveDraftText, rewriteDraft, setCv, saveToGmail, markSent, updateContact, thumbs, checkSwedish } from "../../actions";
 
 const KINDS = [
-  ["cover_letter", "Cover letter"],
-  ["email", "Email"],
-  ["linkedin_note", "LinkedIn"],
-  ["follow_up", "Follow-up"],
+  ["cover_letter", "Cover letter", "Personligt brev"],
+  ["email", "Email", "Mejl"],
+  ["linkedin_note", "LinkedIn", "LinkedIn"],
+  ["follow_up", "Follow-up", "Påminnelse"],
 ] as const;
 
 type Apply = { email: string | null; url: string | null; by: "email" | "form" };
@@ -21,6 +21,7 @@ export default function Editor({ jobId, app, drafts, cvs, facts, apply, sv, comp
   const [lt, setLt] = useState<{ message: string; context: string; replacement?: string }[]>([]);
   const [contact, setContact] = useState({ name: app?.contact_name ?? "", li: app?.contact_linkedin ?? "" });
   const [pending, start] = useTransition();
+  const L = (en: string, svText: string) => (sv ? svText : en);
   const draft = drafts.find((d) => d.kind === kind);
   const text = texts[kind] ?? "";
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
@@ -32,10 +33,10 @@ export default function Editor({ jobId, app, drafts, cvs, facts, apply, sv, comp
   if (!app || !drafts.length) {
     return (
       <div className="card p-4 md:p-5">
-        <h2 className="display text-2xl">Application</h2>
-        <p className="text-sm text-muted mt-1">No draft yet. Persephone writes the cover letter, email and LinkedIn note from your facts.</p>
-        <input className="field mt-3" placeholder="Optional instruction, for example: lead with the voice agent" value={instr} onChange={(e) => setInstr(e.target.value)} />
-        <button className="btn btn-primary mt-3" disabled={pending} onClick={() => start(async () => { const r = await draftJob(jobId, instr || undefined); r.ok ? router.refresh() : say(r.error); })}>{pending ? "Writing..." : "Draft it"}</button>
+        <h2 className="display text-2xl">{L("Application", "Ansökan")}</h2>
+        <p className="text-sm text-muted mt-1">{L("No draft yet. Persephone writes the cover letter, email and LinkedIn note from your facts.", "Inget brev än. Persephone skriver personligt brev och mejl utifrån din profil.")}</p>
+        <input className="field mt-3" placeholder={L("Optional instruction, for example: lead with the voice agent", "Valfri instruktion, till exempel: nämn att jag har körkort")} value={instr} onChange={(e) => setInstr(e.target.value)} />
+        <button className="btn btn-primary mt-3" disabled={pending} onClick={() => start(async () => { const r = await draftJob(jobId, instr || undefined); r.ok ? router.refresh() : say(r.error); })}>{pending ? L("Writing...", "Skriver...") : L("Draft it", "Skriv ansökan")}</button>
         {toast ? <p className="text-sm text-amber mt-2">{toast.msg}</p> : null}
       </div>
     );
@@ -44,24 +45,24 @@ export default function Editor({ jobId, app, drafts, cvs, facts, apply, sv, comp
   return (
     <div className="card p-4 md:p-5 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="display text-2xl mr-auto">Application</h2>
-        <button className="chip" onClick={() => start(async () => { await thumbs(jobId, 1); say("Noted: more like this."); })}>Good match</button>
-        <button className="chip" onClick={() => start(async () => { await thumbs(jobId, -1); say("Noted: fewer like this."); })}>Poor match</button>
+        <h2 className="display text-2xl mr-auto">{L("Application", "Ansökan")}</h2>
+        <button className="chip" onClick={() => start(async () => { await thumbs(jobId, 1); say(L("Noted: more like this.", "Noterat: fler sådana.")); })}>{L("Good match", "Bra match")}</button>
+        <button className="chip" onClick={() => start(async () => { await thumbs(jobId, -1); say(L("Noted: fewer like this.", "Noterat: färre sådana.")); })}>{L("Poor match", "Dålig match")}</button>
       </div>
 
       <label className="block text-sm">
-        <span className="text-muted">CV version</span>
+        <span className="text-muted">{L("CV version", "CV")}</span>
         <div className="flex gap-2 mt-1">
           <select className="field" defaultValue={app.cv_version ?? ""} onChange={(e) => start(async () => { await setCv(app.id, e.target.value); router.refresh(); })}>
             {cvs.map((c) => <option key={c.code} value={c.code}>{c.code}: {c.name}</option>)}
           </select>
-          <a className="btn btn-ghost" href={`/api/cockpit/cv/${app.cv_version ?? "1S"}`} target="_blank" rel="noreferrer">Preview PDF</a>
+          <a className="btn btn-ghost" href={`/api/cockpit/cv/${app.cv_version ?? "1S"}`} target="_blank" rel="noreferrer">{L("Preview PDF", "Visa PDF")}</a>
         </div>
       </label>
 
       <div className="flex gap-1 border-b border-line">
-        {KINDS.filter(([k]) => texts[k] != null).map(([k, label]) => (
-          <button key={k} onClick={() => setKind(k)} className={`px-3 py-2 text-sm -mb-px border-b-2 transition-all duration-200 ${kind === k ? "border-pom text-ink" : "border-transparent text-muted"}`}>{label}</button>
+        {KINDS.filter(([k]) => texts[k] != null).map(([k, en, svLabel]) => (
+          <button key={k} onClick={() => setKind(k)} className={`px-3 py-2 text-sm -mb-px border-b-2 transition-all duration-200 ${kind === k ? "border-pom text-ink" : "border-transparent text-muted"}`}>{sv ? svLabel : en}</button>
         ))}
       </div>
 
@@ -73,11 +74,11 @@ export default function Editor({ jobId, app, drafts, cvs, facts, apply, sv, comp
         onBlur={() => draft && start(async () => { const r = await saveDraftText(draft.id, text); if (!r.ok) say(r.error, (r as any).sentence); })}
       />
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className={`num ${kind === "linkedin_note" && words > 80 ? "text-pom" : "text-muted"}`}>{words} words{kind === "linkedin_note" ? " / 80" : ""}</span>
-        <button className="btn btn-ghost" onClick={() => navigator.clipboard.writeText(text).then(() => say("Copied."))}>Copy</button>
+        <span className={`num ${kind === "linkedin_note" && words > 80 ? "text-pom" : "text-muted"}`}>{words} {L("words", "ord")}{kind === "linkedin_note" ? " / 80" : ""}</span>
+        <button className="btn btn-ghost" onClick={() => navigator.clipboard.writeText(text).then(() => say(L("Copied.", "Kopierat.")))}>{L("Copy", "Kopiera")}</button>
         {(["shorter", "confident", "swedish", "english"] as const).map((m) => (
           <button key={m} className="btn btn-ghost" disabled={pending || !draft} onClick={() => start(async () => { const r = await rewriteDraft(draft.id, m); r.ok ? setTexts((t) => ({ ...t, [kind]: r.body })) : say(r.error); })}>
-            {{ shorter: "Shorter", confident: "More confident", swedish: "Swedish", english: "English" }[m]}
+            {(sv ? { shorter: "Kortare", confident: "Säkrare ton", swedish: "Svenska", english: "Engelska" } : { shorter: "Shorter", confident: "More confident", swedish: "Swedish", english: "English" })[m]}
           </button>
         ))}
         <button className="btn btn-ghost" disabled={pending} onClick={() => start(async () => { const r = await checkSwedish(text); r.ok ? (setLt(r.matches), say(r.matches.length ? `${r.matches.length} language notes` : "No language issues found.")) : say(r.error); })}>Check Swedish</button>
@@ -94,8 +95,8 @@ export default function Editor({ jobId, app, drafts, cvs, facts, apply, sv, comp
       ) : null}
 
       <div className="flex gap-2">
-        <input className="field" placeholder="Instruction for a rewrite" value={instr} onChange={(e) => setInstr(e.target.value)} />
-        <button className="btn btn-ghost" disabled={pending} onClick={() => start(async () => { const r = await draftJob(jobId, instr || undefined); r.ok ? router.refresh() : say(r.error); })}>Regenerate</button>
+        <input className="field" placeholder={L("Instruction for a rewrite", "Instruktion för att skriva om")} value={instr} onChange={(e) => setInstr(e.target.value)} />
+        <button className="btn btn-ghost" disabled={pending} onClick={() => start(async () => { const r = await draftJob(jobId, instr || undefined); r.ok ? router.refresh() : say(r.error); })}>{L("Regenerate", "Skriv om")}</button>
       </div>
 
       {facts.length ? (
@@ -106,8 +107,8 @@ export default function Editor({ jobId, app, drafts, cvs, facts, apply, sv, comp
       ) : null}
 
       <div className="grid grid-cols-2 gap-2">
-        <input className="field" placeholder="Contact name" value={contact.name} onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))} onBlur={() => updateContact(app.id, contact.name, contact.li)} />
-        <input className="field" placeholder="Contact LinkedIn URL" value={contact.li} onChange={(e) => setContact((c) => ({ ...c, li: e.target.value }))} onBlur={() => updateContact(app.id, contact.name, contact.li)} />
+        <input className="field" placeholder={L("Contact name", "Kontaktperson")} value={contact.name} onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))} onBlur={() => updateContact(app.id, contact.name, contact.li)} />
+        <input className="field" placeholder={L("Contact LinkedIn URL", "Kontaktpersonens LinkedIn")} value={contact.li} onChange={(e) => setContact((c) => ({ ...c, li: e.target.value }))} onBlur={() => updateContact(app.id, contact.name, contact.li)} />
       </div>
 
       <ApplyPanel app={app} apply={apply} sv={sv} company={company} deadline={deadline} letter={texts.cover_letter ?? ""} pending={pending}

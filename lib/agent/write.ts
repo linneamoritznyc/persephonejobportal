@@ -8,6 +8,7 @@ import { ask, askJson, SONNET, HAIKU, type CostMeter } from "../claude";
 import { assertNoBannedTerms, lintStyle, tidy, BannedTermError } from "../guard";
 import { embed, toPgVector } from "../embed";
 import type { Ctx } from "./context";
+import { startDateText, HOURS_SV, HOURS_EN } from "../availability";
 
 export class GuardRejection extends Error {
   constructor(public what: string, public detail: string) {
@@ -172,7 +173,7 @@ export async function writeLocalApplication(ctx: Ctx, job: any, meter?: CostMete
     () =>
       ask({
         model: SONNET, cached: ctx.masterLocal, meter, maxTokens: 900, temperature: 0.5,
-        system: `Skriv ett personligt brev på naturlig svenska för Linnea Moritz till ett lokalt jobb i Vetlanda. 150 till 230 ord, 3 korta stycken. Börja med "Hej!" på egen rad och avsluta med "Med vänliga hälsningar,\nLinnea Moritz\n${PHONE}". Nämn arbetsgivaren och tjänsten, 2 konkreta saker från annonsen och 2 fakta från profilen som passar. Säg att hon bor i Vetlanda och kan börja direkt. Ange fakta-id inom hakparentes efter meningar som använder fakta. ${rules}`,
+        system: `Skriv ett personligt brev på naturlig svenska för Linnea Moritz till ett lokalt jobb i Vetlanda. 150 till 230 ord, 3 korta stycken. Börja med "Hej!" på egen rad och avsluta med "Med vänliga hälsningar,\nLinnea Moritz\n${PHONE}". Nämn arbetsgivaren och tjänsten, 2 konkreta saker från annonsen och 2 fakta från profilen som passar. Säg att hon bor i Vetlanda, att hon kan börja den ${startDateText("sv")} och att hon kan jobba alla tider (dag, kväll, natt, helg) på heltid eller deltid. Skriv startdatumet exakt så här: "Jag kan börja den ${startDateText("sv")}." Ange fakta-id inom hakparentes efter meningar som använder fakta. ${rules}`,
         prompt: `JOBB: ${job.title} hos ${job.company_name}, ${job.location ?? "Vetlanda"}.\nANSTÄLLNING: ${job.employment_type ?? ""}\nANNONS:\n${ad}${instruction ? `\n\nEXTRA: ${instruction}` : ""}`,
       }),
     "brev"
@@ -190,7 +191,7 @@ export async function writeApplication(ctx: Ctx, job: any, match: { primary_gift
   const cv = pickCv(ctx, family, !!company?.is_big_company, job.language, job.title, countryOf(job));
   const picked = await pickFacts(ctx, job, meter);
   const facts = picked.length ? picked.map((id) => ctx.facts.find((f) => f.id === id)!).map((f) => ({ id: f.id, text: f.text })) : await retrieveFacts(ctx, job, family);
-  const factText = ctx.facts.map((f) => `[${f.id}] ${f.text}`).join("\n");
+  const factText = [`[AVAIL] She lives in Vetlanda. She can start on ${startDateText("en")} (${startDateText("sv")}). ${HOURS_EN} ${HOURS_SV}`, ...ctx.facts.map((f) => `[${f.id}] ${f.text}`)].join("\n");
   const gr = match.gift_read ?? {};
   const gift = (id?: string) => ctx.gifts.find((g: any) => g.id === id);
   const g1 = gift(gr.primary_gift), g2 = gift(gr.secondary_gift);
@@ -222,12 +223,12 @@ export async function writeApplication(ctx: Ctx, job: any, match: { primary_gift
             ? [
                 "Write an English cover letter for Linnea Moritz to a US company. American style: short and punchy, 180 to 260 words, gets to results fast.",
                 'Start with "Dear Hiring Team," on its own line. End with "Best regards,\nLinnea Moritz".',
-                "Paragraph 1: the role and company by name and why her mix fits. Paragraph 2: the two strongest real results for this role, with numbers. Paragraph 3: one line on what she brings in addition, and that she is open to US remote work.",
+                `Paragraph 1: the role and company by name and why her mix fits. Paragraph 2: the two strongest real results for this role, with numbers. Paragraph 3: one line on what she brings in addition, and that she is open to US remote work. End it with: "I can start on ${startDateText("en")}."`,
               ]
             : [
                 `Write a Swedish-style personligt brev for Linnea Moritz, in ${lang === "sv" ? "Swedish" : "English"}. Half a page: 170 to 240 words, 3 short paragraphs, personal voice, modest and factual. Let the facts speak.`,
                 lang === "sv" ? 'Start with "Hej," on its own line. End with "Med vänliga hälsningar,\nLinnea".' : 'Start with "Hi," on its own line. End with "Kind regards,\nLinnea".',
-                "Paragraph 1: why she is applying to this company and this role, using something specific from the ad. Paragraph 2: how her experience matches, with one or two real results. Paragraph 3: who she is as a person (fine artist with eight years in tech, creativity and data) and that she is moving to Stockholm for a full-time role.",
+                `Paragraph 1: why she is applying to this company and this role, using something specific from the ad. Paragraph 2: how her experience matches, with one or two real results. Paragraph 3: who she is as a person (fine artist with eight years in tech, creativity and data), that she lives in Vetlanda, and her start date, written exactly as ${lang === "sv" ? `"Jag kan börja den ${startDateText("sv")}."` : `"I can start on ${startDateText("en")}."`}`,
                 "The letter adds to the CV instead of repeating it. No 30-day plans, no hard sell.",
               ]),
           "Her own projects (Kompetensgrafen, the municipal budget tool, JobbaJobba, NordiqFlow, Vetlandajobb, Anti-Apathy) are her own projects. Never describe them as client work or as done for a municipality.",

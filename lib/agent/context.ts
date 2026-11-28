@@ -1,4 +1,5 @@
 /** Loads everything the agent needs once per run. */
+import { startDateText, HOURS_SV, HOURS_EN } from "../availability";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SkillIndex } from "../score/skillmatch";
 
@@ -34,9 +35,9 @@ export async function loadCtx(sb: SupabaseClient): Promise<Ctx> {
   const core = (skills.data ?? []).filter((s: any) => !String(s.category).startsWith("legacy") && !s.learning_target);
   const master = [
     "MASTER PROFILE (the only facts you may use; cite fact ids in square brackets when you use them)",
-    `Name: ${profile.data?.name}. Location: Stockholm. Languages: English and Swedish, both native; Mandarin HSK 3.`,
+    `Name: ${profile.data?.name}. Location: lives in Vetlanda, Sweden. Languages: English and Swedish, both native; Mandarin HSK 3.`,
     `Current role: Soil Food Web Foundation, Contractor, Digital, Content and Grants, Sep 2026 to present.`,
-    `Availability: moving to Stockholm, can start in January 2027. Never write "immediately".`,
+    `Availability: can start on ${startDateText("en")}, the next working day. ${HOURS_EN} Never write "immediately"; write the date.`,
     `Never claim: mentoring engineers, managing people, team sizes, daily usage by a team, revenue or money amounts, or any client work for her own projects.`,
     `Thread (outgoing version): ${profile.data?.thread_professional}`,
     "",
@@ -52,7 +53,7 @@ export async function loadCtx(sb: SupabaseClient): Promise<Ctx> {
   const localSkills = (skills.data ?? []).filter((s: any) => !s.learning_target) as any;
   const masterLocal = [
     "PROFIL FÖR LOKALA JOBB I VETLANDA (använd bara dessa fakta; ange fakta-id inom hakparentes när du använder dem)",
-    "Namn: Linnea Moritz. Bor i Vetlanda. Svenska och engelska på modersmålsnivå. Kan börja direkt.",
+    `Namn: Linnea Moritz. Bor i Vetlanda. Svenska och engelska på modersmålsnivå. Kan börja den ${startDateText("sv")} (nästa arbetsdag). ${HOURS_SV}`,
     ...(localFacts.data ?? []).map((f: any) => `[${f.id}] ${f.text}`.slice(0, 600)),
   ].join("\n");
   return {

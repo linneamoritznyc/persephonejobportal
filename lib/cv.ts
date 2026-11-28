@@ -33,7 +33,7 @@ export function profileParagraph(fam: number): string {
     "I am a fine artist with eight years in tech.",
     "I started in ad review at Google Ads and in Trust & Safety, and today I build AI tools, automations and content systems.",
     FAMILY_SENTENCE[fam],
-    "I am moving to Stockholm and want a full-time role on a team where creativity and data meet.",
+    "I live in Vetlanda, can start the next working day and want a role on a team where creativity and data meet.",
   ].join(" ");
 }
 
@@ -127,8 +127,8 @@ export function buildCv(fam: number, v: Variant): { input: CvInput; lead: string
 
   const lead = v === "se-sv" ? TAGLINE_SV : TAGLINE_EN;
   const contact = us
-    ? `Stockholm, Sweden (open to US remote)  |  ${PROFILE.phone_intl}  |  ${PROFILE.email}  |  linkedin.com/in/linneamoritz  |  github.com/linneamoritznyc`
-    : `Stockholm  |  ${PROFILE.phone}  |  ${PROFILE.email}  |  linkedin.com/in/linneamoritz  |  github.com/linneamoritznyc`;
+    ? `Vetlanda, Sweden (open to US remote)  |  ${PROFILE.phone_intl}  |  ${PROFILE.email}  |  linkedin.com/in/linneamoritz  |  github.com/linneamoritznyc`
+    : `Vetlanda  |  ${PROFILE.phone}  |  ${PROFILE.email}  |  linkedin.com/in/linneamoritz  |  github.com/linneamoritznyc`;
 
   return {
     lead,

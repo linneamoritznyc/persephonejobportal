@@ -19,7 +19,7 @@ export const LOCAL_FACTS: { id: string; text: string; tags: string[] }[] = [
 ];
 
 export const LOCAL_CV = {
-  lead: "Pålitlig, snabblärd och van vid högt tempo. Bor i Vetlanda och kan börja direkt.",
+  lead: "Pålitlig, snabblärd och van vid högt tempo. Bor i Vetlanda, kan börja nästa arbetsdag och jobba alla tider.",
   experiences: [
     { org: "Soil Food Web Foundation", title: "Sociala medier, webbdesign och bidragsansökningar (deltid)", dates: "2026–nu", bullets: ["Ansvarar för organisationens sociala medier", "Bygger och designar organisationens nya hemsida", "Skriver bidragsansökningar"] },
     { org: "Human Bridge, Vetlanda", title: "Lagermedarbetare, försorteringen", dates: "2026", bullets: ["Sorterade insamlade kläder och textilier till bistånd, second hand-försäljning och återvinning", "Utförde fysiskt krävande arbete i högt tempo och under tidspress", "Nådde dagliga prestationsmål"] },

@@ -19,10 +19,12 @@ export function isPermanentFullTime(hit: Record<string, any>): { ok: boolean; la
   const dur = String(hit.duration?.label ?? "");
   const extent = String(hit.working_hours_type?.label ?? "");
   const permanent = /vanlig anställning|tillsvidare/i.test(emp) || /tills vidare|tillsvidare/i.test(dur);
-  const temp = /behov|sommar|säsong|vikariat|visstid|tidsbegränsad|projekt/i.test(`${emp} ${dur}`);
+  const temp = /behov|sommar|säsong|vikariat|visstid|tidsbegränsad|projekt/i.test(`${emp} ${dur}`) || /månad|vecka|dag/i.test(dur);
   const full = /heltid/i.test(extent) || !extent;
   const label = [permanent ? "Permanent" : emp || "Unknown", full ? "full-time" : extent].filter(Boolean).join(", ");
-  return { ok: permanent && !temp && full && /heltid/i.test(extent), label };
+  // Part-time or full-time are both fine (her rule, 28 Nov).
+  void full;
+  return { ok: permanent && !temp, label };
 }
 
 function toRaw(hit: Record<string, any>): RawJob & { employment_type: string; municipality: string; published_at: string | null; keep: boolean } {

@@ -21,7 +21,7 @@ export default async function Discover() {
     <div className="space-y-4">
       <header>
         <h1 className="display text-4xl">Discover</h1>
-        <p className="text-muted text-sm mt-1">Kompetensgrafen: occupations your experience opens up, ranked with Personalized PageRank from your 8 seed occupations. Size is PageRank, colour is overlap.</p>
+        <p className="text-muted text-sm mt-1">Jobs your experience opens up. A bigger shape means closer to what you have already done; the colour shows how much your skills overlap.</p>
       </header>
       <Graph nodes={near} edges={(edges ?? []).filter((e: any) => ids.has(e.source_id) && ids.has(e.target_id))} jobs={jobs ?? []} gifts={Object.fromEntries((gifts ?? []).map((g: any) => [g.id, g.professional_language[0]]))} />
     </div>

@@ -17,7 +17,7 @@ export default function AgentControls({ paused, sources, families }: { paused: b
       router.refresh();
     });
   return (
-    <section className="grid gap-4 md:grid-cols-2">
+    <section className="grid gap-4 md:grid-cols-2 items-start">
       <div className="card p-4 md:p-5 space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <button className="btn btn-primary" disabled={pending} onClick={run}>{pending ? "Running..." : "Run now"}</button>
@@ -36,8 +36,8 @@ export default function AgentControls({ paused, sources, families }: { paused: b
           ))}
         </div>
       </div>
-      <div className="card p-4 md:p-5 space-y-3">
-        <p className="text-xs text-muted">Role family keywords (comma separated)</p>
+      <details className="card p-4 md:p-5 space-y-3">
+        <summary className="cursor-pointer text-sm">Search words per job type (advanced)</summary>
         {families.map((f) => (
           <form key={f.id} className="space-y-1" action={(fd) => start(async () => { await saveFamilyKeywords(f.id, String(fd.get("en")), String(fd.get("sv"))); setMsg(`Saved ${f.name}`); })}>
             <p className="text-sm">{f.id}. {f.name}</p>
@@ -45,7 +45,7 @@ export default function AgentControls({ paused, sources, families }: { paused: b
             <div className="flex gap-2"><input name="sv" className="field text-xs" defaultValue={(f.keywords_sv ?? []).join(", ")} /><button className="btn btn-ghost">Save</button></div>
           </form>
         ))}
-      </div>
+      </details>
     </section>
   );
 }

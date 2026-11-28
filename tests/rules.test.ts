@@ -92,7 +92,8 @@ test("blocked companies and gig titles are filtered", () => {
   assert.ok(!isGigTitle("Solutions Engineer"));
 });
 
-test("permanent full-time only", () => {
+test("permanent only (part-time or full-time both fine)", () => {
+  assert.ok(isPermanentFullTime({ employment_type: { label: "Vanlig anställning" }, duration: { label: "Tills vidare" }, working_hours_type: { label: "Deltid" } }).ok);
   assert.ok(isPermanentFullTime({ employment_type: { label: "Vanlig anställning" }, duration: { label: "Tills vidare" }, working_hours_type: { label: "Heltid" } }).ok);
   assert.ok(!isPermanentFullTime({ employment_type: { label: "Behovsanställning" }, working_hours_type: { label: "Heltid" } }).ok);
   assert.ok(!isPermanentFullTime({ employment_type: { label: "Vanlig anställning" }, duration: { label: "3 - 6 månader" }, working_hours_type: { label: "Deltid" } }).ok);
