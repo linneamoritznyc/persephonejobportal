@@ -184,7 +184,18 @@ export async function writeLocalApplication(ctx: Ctx, job: any, meter?: CostMete
   return { letter: letterClean, email, subject: `Ansökan: ${job.title} – Linnea Moritz`, linkedin: "", factIds, cv: "L", portfolio: "" };
 }
 
+/** Writes the application. If the style guard keeps rejecting contrast phrasing, tries once more with all negation banned. */
 export async function writeApplication(ctx: Ctx, job: any, match: { primary_gift?: string | null; gift_read?: any; family_id?: string | null }, meter?: CostMeter, instruction?: string): Promise<Written> {
+  try {
+    return await writeApplicationOnce(ctx, job, match, meter, instruction);
+  } catch (e) {
+    if (!(e instanceof GuardRejection) || !/style/.test((e as Error).message)) throw e;
+    const plain = job.mode === "local" || job.language === "sv" ? 'Använd inte ordet "inte" och inga motsatser. Skriv allt positivt.' : 'Do not use the word "not" anywhere. State everything positively.';
+    return writeApplicationOnce(ctx, job, match, meter, [instruction, plain].filter(Boolean).join(" "));
+  }
+}
+
+async function writeApplicationOnce(ctx: Ctx, job: any, match: { primary_gift?: string | null; gift_read?: any; family_id?: string | null }, meter?: CostMeter, instruction?: string): Promise<Written> {
   if (job.mode === "local") return writeLocalApplication(ctx, job, meter, instruction);
   const family = match.family_id ?? job.family_id ?? null;
   const company = ctx.companies.find((c: any) => c.id === job.company_id || c.name === job.company_name);
