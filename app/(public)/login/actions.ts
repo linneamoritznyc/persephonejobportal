@@ -18,3 +18,14 @@ export async function sendMagicLink(fd: FormData): Promise<{ ok: boolean; msg: s
   if (error) return { ok: false, msg: `Could not send the link: ${error.message}` };
   return generic;
 }
+
+export async function signInWithPassword(fd: FormData): Promise<{ ok: boolean; msg: string }> {
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const password = String(fd.get("password") ?? "");
+  const wrong = { ok: false, msg: "Wrong email or password." };
+  if (!isOwnerEmail(email) || !password) return wrong;
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return wrong;
+  return { ok: true, msg: "Signed in." };
+}
