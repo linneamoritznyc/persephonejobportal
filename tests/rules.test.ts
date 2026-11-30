@@ -207,3 +207,11 @@ test("Pay bonus: Oslo, Copenhagen and solutions engineering rank higher", async 
   assert.ok(payBonus({ title: "Senior Solutions Engineer", location: "Malmö" }) >= 12);
   assert.equal(payBonus({ title: "Content Lead", location: "Lund" }), 0);
 });
+
+test("Location: Norwegian and Danish cities count, Stockholm still out", async () => {
+  const { WANTED_PLACE } = await import("../lib/location");
+  for (const s of ["Oslo, Norway", "København, Denmark", "Aarhus", "Trondheim, Norway"]) assert.equal(WANTED_PLACE.test(s), true, s);
+  assert.equal(WANTED_PLACE.test("Stockholm, Sweden; Oslo, Norway"), true);
+  assert.equal(WANTED_PLACE.test("Stockholm, Sweden"), false);
+  assert.equal(WANTED_PLACE.test("Tokyo, Japan"), false);
+});

@@ -121,7 +121,8 @@ async function fetchCompanyFeedAll(c: CompanyFeed): Promise<RawJob[]> {
   }
   // Teamtailor and other RSS feeds
   const xml = await res.text();
-  return parseRss(xml).map((it) => ({
+  // Empty location = a Swedish company that lists none; keep it. Otherwise her places only.
+  return parseRss(xml).filter((it) => !it.location || SWEDEN.test(it.location)).map((it) => ({
     source: src,
     external_id: it.guid || it.link,
     title: it.title,
