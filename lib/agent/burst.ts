@@ -15,7 +15,7 @@ import { writeApplication, saveWritten, GuardRejection } from "./write";
 import { pushApplicationDraft, howToApply } from "./draft";
 import { draftsConfigured } from "../mail/imapDraft";
 import { BannedTermError } from "../guard";
-import { isWantedPlace } from "../location";
+import { isWantedPlace, payBonus } from "../location";
 import { syncSent } from "./sync";
 
 /** At most this many applications per company, so recruiters see her once or twice, never 15 times. */
@@ -57,8 +57,9 @@ export async function pickCandidates(sb: SupabaseClient, ctx: Ctx, o: PickOpts) 
     if (o.mode === "ai" && !manual(j) && (j.remote || j.track === "us" || !isWantedPlace(j.location))) return false;
     return true;
   });
-  // Email-apply first, then by rank (stable sort keeps rank order inside each group).
-  ok.sort((a: any, b: any) => Number(howToApply(b.ps_jobs).by === "email") - Number(howToApply(a.ps_jobs).by === "email"));
+  // Order: rank + pay bonus (Oslo, Copenhagen, solutions/sales engineering) + a nudge for email-apply jobs.
+  const value = (m: any) => Number(m.rank_score) + payBonus(m.ps_jobs) + (howToApply(m.ps_jobs).by === "email" ? 8 : 0);
+  ok.sort((a: any, b: any) => value(b) - value(a));
   const out: any[] = [];
   for (const m of ok) {
     const c = (m.ps_jobs.company_name ?? "").toLowerCase();

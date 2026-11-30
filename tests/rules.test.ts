@@ -199,3 +199,11 @@ test("Location: Stockholm area is out, the rest of Sweden, Copenhagen and Oslo a
   assert.equal(WANTED_PLACE.test("Stockholm, Sweden"), false);
   assert.equal(WANTED_PLACE.test("Gothenburg, Sweden"), true);
 });
+
+test("Pay bonus: Oslo, Copenhagen and solutions engineering rank higher", async () => {
+  const { payBonus } = await import("../lib/location");
+  assert.ok(payBonus({ title: "Product Manager", location: "Oslo" }) > payBonus({ title: "Product Manager", location: "Göteborg" }));
+  assert.ok(payBonus({ title: "Product Manager", location: "Copenhagen" }) > 0);
+  assert.ok(payBonus({ title: "Senior Solutions Engineer", location: "Malmö" }) >= 12);
+  assert.equal(payBonus({ title: "Content Lead", location: "Lund" }), 0);
+});

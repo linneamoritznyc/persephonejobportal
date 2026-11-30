@@ -20,3 +20,25 @@ export function isWantedPlace(location?: string | null): boolean {
 export const WANTED_PLACE = { test: (s: string) => TARGET_AREA.test(s) && !EXCLUDED_AREA.test(s) };
 
 export const PLACE_LABEL = "Sweden outside Stockholm, Copenhagen, Oslo";
+
+/** Solutions and sales engineering: build the demo, explain it, win the deal. Her best-paid fit (1 Dec 2026). */
+export const SE_TITLE = /solutions? (engineer|architect|consultant)|sales engineer|pre-?sales|customer engineer|forward[- ]deployed|deployment strategist|lösningsarkitekt|teknisk säljare/i;
+
+export const SE_TERMS = [
+  "Solutions Engineer", "Sales Engineer", "Customer Engineer", "Forward Deployed Engineer",
+  "Pre-sales", "Solutions Architect", "Solutions Consultant", "Lösningsarkitekt", "Teknisk säljare",
+];
+
+/**
+ * Pay bonus added to rank when picking what to draft. Oslo and Copenhagen usually pay more
+ * than Sweden for the same tech role, and solutions/sales engineering pays above other fits.
+ */
+export function payBonus(job: { title?: string | null; location?: string | null; salary_max?: number | null }): number {
+  const loc = job.location ?? "";
+  let b = 0;
+  if (/oslo|norway|norge/i.test(loc)) b += 15;
+  else if (/copenhagen|københavn|kobenhavn|denmark|danmark/i.test(loc)) b += 10;
+  if (SE_TITLE.test(job.title ?? "")) b += 12;
+  if ((job.salary_max ?? 0) >= 60000) b += 5;
+  return b;
+}

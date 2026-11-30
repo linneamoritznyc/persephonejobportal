@@ -6,6 +6,7 @@ import { dedupe, dedupeKey, type RawJob } from "../dedupe";
 import { isBlockedCompany, isGigTitle, NON_PERMANENT, findBannedTerm } from "../guard";
 import { fetchLocal } from "../hunt/local";
 import { fetchUsConsulting } from "../hunt/us";
+import { SE_TERMS } from "../location";
 
 export interface HuntResult { found: number; fresh: number; dropped: { blocked: number; gig: number; temp: number }; errors: string[]; newIds: string[] }
 
@@ -30,7 +31,9 @@ export async function hunt(ctx: Ctx, extraTerms: { q: string; tag?: string; gift
 
   const famTerms = ctx.families.filter((f: any) => f.enabled !== false).flatMap((f: any) => [...(f.keywords_en ?? []), ...(f.keywords_sv ?? [])].map((q: string) => ({ q, tag: `family:${f.id}` })));
   const giftTerms = ctx.gifts.flatMap((g: any) => (g.professional_language ?? []).slice(0, 2).map((q: string) => ({ q, tag: `gift:${g.id}`, gift: g.id })));
-  const terms = [...famTerms, ...extraTerms, ...giftTerms].filter((t, i, a) => a.findIndex((x) => x.q.toLowerCase() === t.q.toLowerCase()) === i).slice(0, 70);
+  // Solutions and sales engineering go first, so they survive the 70-term cap.
+  const seTerms = SE_TERMS.map((q) => ({ q, tag: "family:3" }));
+  const terms = [...seTerms, ...famTerms, ...extraTerms, ...giftTerms].filter((t, i, a) => a.findIndex((x) => x.q.toLowerCase() === t.q.toLowerCase()) === i).slice(0, 70);
 
   let raw: (RawJob & { found_by?: string })[] = [];
   let tempDropped = 0;

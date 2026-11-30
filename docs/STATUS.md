@@ -73,6 +73,11 @@ Press "I sent it" afterwards. The application then moves to Applications and a f
 
 ## Recent work (newest first)
 
+- **1 Dec: aim at the best-paid fit.**
+  - Solutions Engineer, Sales Engineer, Customer Engineer, Forward Deployed, Pre-sales, Solutions Architect/Consultant, Lösningsarkitekt and Teknisk säljare are searched first on every hunt (`SE_TERMS` in `lib/location.ts`).
+  - Burst and the daily run order picks by rank + `payBonus`: Oslo +15, Copenhagen +10, solutions/sales engineering titles +12, listed pay of 60,000+ +5, email-apply +8.
+  - Still missing: Norwegian and Danish job sources. Platsbanken covers Sweden only, so Oslo and Copenhagen jobs come in only through company career feeds. Next step: add Nordic companies with Greenhouse/Lever/Ashby feeds to `lib/seed/profile.ts` and reseed.
+
 - **30 Nov, night: Burst mode, 1,000 applications a week.**
   - New location rule (`lib/location.ts`): in-office only, Sweden outside the Stockholm area, plus Copenhagen and Oslo. Platsbanken now searches all of Sweden (100 hits per term) and drops the Stockholm area and remote ads. Career feeds use the same rule.
   - `lib/agent/burst.ts` + `POST /api/cockpit/burst`: one round refills the pool (hunt at most every 6 h), scores with 8 workers, then writes and saves Gmail drafts 5 at a time, up to 30 per round. Max 2 applications per company. Email-apply jobs first. Jobs that fail twice are skipped. Each round also syncs what she already sent.
