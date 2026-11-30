@@ -102,7 +102,7 @@ export default async function Portfolio({ searchParams }: { searchParams: Promis
 
       <section className="band contact" id="contact"><div className="wrap">
         <h2 style={{ color: "#fff" }}>Let&apos;s build the next one together</h2>
-        <p>I&apos;m looking for a full-time, in-office role in Stockholm in AI automation, martech or AI product. Swedish and English are both native.</p>
+        <p>I&apos;m looking for a full-time, in-office role in AI, Trust &amp; Safety, product, or content and video. I&apos;m open to moving anywhere in Sweden, Copenhagen or Oslo. Swedish and English are both native.</p>
         <div className="row">
           <a className="btn" href="mailto:linneamoritzcv@gmail.com">linneamoritzcv@gmail.com</a>
           <a className="btn o" href="https://www.linkedin.com/in/linneamoritz">LinkedIn</a>
@@ -110,7 +110,7 @@ export default async function Portfolio({ searchParams }: { searchParams: Promis
         </div>
       </div></section>
 
-      <footer><div className="wrap"><span>Linnea Moritz, Stockholm</span><a className="signin" href="/login">Sign in</a></div></footer>
+      <footer><div className="wrap"><span>Linnea Moritz, Sweden</span><a className="signin" href="/login">Sign in</a></div></footer>
     </>
   );
 }

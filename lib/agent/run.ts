@@ -10,6 +10,7 @@ import { writeApplication, saveWritten, GuardRejection } from "./write";
 import { pushApplicationDraft, pushNote } from "./draft";
 import { morningBrief, linkedinPost } from "./brief";
 import { syncSent } from "./sync";
+import { pickCandidates } from "./burst";
 import { draftsConfigured } from "../mail/imapDraft";
 import { BannedTermError } from "../guard";
 
@@ -71,25 +72,8 @@ export async function runAgent(opts: RunOpts) {
     await Promise.all(workers);
     say(`Scored ${counts.matches_created} jobs`);
 
-    // 5. Draft: AI mode top 5 above 70, Local mode top 3 above 60 (no application yet)
-    const { data: apps } = await sb.from("ps_applications").select("job_id");
-    const has = new Set((apps ?? []).map((a: any) => a.job_id));
-    const blockedIds = new Set(ctx.companies.filter((c: any) => c.blocked).map((c: any) => c.id));
-    const pickFor = async (mode: "ai" | "local", min: number, n: number) => {
-      const { data: top } = await sb
-        .from("ps_matches")
-        .select("job_id,rank_score,score,primary_gift,gift_read,family_id,ps_jobs!inner(*)")
-        .eq("method", "crosstrees_v1")
-        .eq("ps_jobs.is_open", true)
-        .eq("ps_jobs.mode", mode)
-        .is("ps_jobs.blocked_reason", null)
-        .neq("ps_jobs.status", "closed")
-        .gte("rank_score", min)
-        .order("rank_score", { ascending: false })
-        .limit(25);
-      return (top ?? []).filter((m: any) => !has.has(m.job_id) && !blockedIds.has(m.ps_jobs.company_id)).slice(0, n);
-    };
-    const picks = [...(await pickFor("ai", 70, opts.draftTop ?? 5)), ...(await pickFor("local", 60, 3))];
+    // 5. Draft: AI mode top 15 above 60 (in-office, her places, max 2 per company), Local mode top 3 above 60. Burst mode does the volume.
+    const picks = [...(await pickCandidates(sb, ctx, { mode: "ai", min: 60, n: opts.draftTop ?? 15 })), ...(await pickCandidates(sb, ctx, { mode: "local", min: 60, n: 3 }))];
     for (const m of picks) {
       if (left() < 45_000) break;
       try {

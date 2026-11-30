@@ -60,7 +60,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
     <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
       <section className="space-y-4 min-w-0">
         <div>
-          <p className="text-sm text-muted">{job.company_name} · {job.location || "Stockholm"} · {job.employment_type ?? "Permanent, full-time"}</p>
+          <p className="text-sm text-muted">{job.company_name} · {job.location || "Sweden"} · {job.employment_type ?? "Permanent, full-time"}</p>
           <h1 className="display text-3xl md:text-4xl mt-1">{job.title}</h1>
           <div className="flex flex-wrap gap-2 mt-3">
             {job.url ? <a className="btn btn-ghost" href={job.url} target="_blank" rel="noreferrer">{job.mode === "local" ? "Originalannons" : "Original ad"}</a> : null}

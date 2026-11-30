@@ -269,14 +269,14 @@ export async function practice(applicationId: string, messages: { role: "user" |
   const who = await requireOwner();
   await rate(`practice:${who}`, 20);
   const sb = db();
-  const { data: app } = await sb.from("ps_applications").select("ps_jobs(title,company_name,description,mode)").eq("id", applicationId).single();
+  const { data: app } = await sb.from("ps_applications").select("ps_jobs(title,company_name,description,mode,location)").eq("id", applicationId).single();
   const j: any = (app as any)?.ps_jobs;
   const local = j?.mode === "local";
   // Local mode: the Swedish recruiter and coach from vetlandajobb app/api/interview.
   const reply = await chat({
     system: local
       ? `Du är rekryterare och intervjuar Linnea Moritz för tjänsten ${j?.title} hos ${j?.company_name} i Vetlanda med omnejd. Ställ en fråga i taget, på enkel och vänlig svenska, sådana frågor som faktiskt ställs för den här sortens jobb (arbetstider, körkort, hur hon hanterar stress, samarbete, varför just det här jobbet). Följ upp hennes svar. Efter 6 frågor: ge konkret, uppmuntrande feedback, vad som var bra, vad som saknades och hur hon kan förbättra svaren. Max 5 meningar per svar. Annonsen: ${(j?.description ?? "").slice(0, 2500)}`
-      : `You are the hiring manager interviewing Linnea Moritz for ${j?.title} at ${j?.company_name} in Stockholm. Ask one question at a time, realistic for this role, follow up on her answers, and after 6 questions give short, direct feedback. Role description: ${(j?.description ?? "").slice(0, 2500)}`,
+      : `You are the hiring manager interviewing Linnea Moritz for ${j?.title} at ${j?.company_name}${j?.location ? ` in ${j.location}` : ""}. Ask one question at a time, realistic for this role, follow up on her answers, and after 6 questions give short, direct feedback. Role description: ${(j?.description ?? "").slice(0, 2500)}`,
     messages: messages.length ? messages : [{ role: "user", content: local ? "Jag är redo. Börja intervjun." : "I'm ready. Start the interview." }],
   });
   if (messages.length >= 2) await sb.from("ps_stories").insert({ title: `Practice: ${j?.title} at ${j?.company_name}`, notes: [...messages, { role: "assistant", content: reply }].map((m) => `${m.role}: ${m.content}`).join("\n"), tags: ["practice"], fact_ids: [] });
@@ -328,7 +328,7 @@ export async function checkSwedish(text: string): Promise<R<{ matches: { message
   }
 }
 
-/** Switches between AI mode (Stockholm + US) and Local mode (Vetlanda). */
+/** Switches between AI mode (Sweden outside Stockholm, Copenhagen, Oslo) and Local mode (Vetlanda). */
 export async function setMode(mode: "ai" | "local"): Promise<R> {
   await requireOwner();
   const m = mode === "local" ? "local" : "ai";

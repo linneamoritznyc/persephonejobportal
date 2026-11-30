@@ -20,7 +20,10 @@ function stripHtml(html: string): string {
     .trim();
 }
 
-const SWEDEN = /stockholm|sweden|sverige|solna|sundbyberg|nacka/i;
+import { WANTED_PLACE } from "../../location";
+
+// Her places (30 Nov 2026): Sweden outside Stockholm, Copenhagen, Oslo.
+const SWEDEN = WANTED_PLACE;
 
 export interface CompanyFeed {
   title_filter?: string | null;
@@ -124,7 +127,7 @@ async function fetchCompanyFeedAll(c: CompanyFeed): Promise<RawJob[]> {
     title: it.title,
     company_name: c.name,
     url: it.link,
-    location: it.location || "Stockholm",
+    location: it.location || "Sweden",
     remote: /remote|distans/i.test(`${it.title} ${it.location}`),
     language: /\b(the|and|you)\b/i.test(it.description) ? "en" : "sv",
     description: stripHtml(it.description),

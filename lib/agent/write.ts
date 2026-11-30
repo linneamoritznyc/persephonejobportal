@@ -212,7 +212,7 @@ async function writeApplicationOnce(ctx: Ctx, job: any, match: { primary_gift?: 
   const country = countryOf(job);
   const lang: "sv" | "en" = country === "se" && job.language === "sv" ? "sv" : "en";
   const brief = [
-    `JOB: ${job.title} at ${job.company_name}, ${job.location ?? "Stockholm"}.`,
+    `JOB: ${job.title} at ${job.company_name}, ${job.location ?? "Sweden"}.`,
     `AD:\n${(job.full_description ?? job.description ?? "").slice(0, 6000)}`,
     `PRIMARY STRENGTH (write it in professional language only): ${g1 ? g1.professional_language.join(", ") : "solutions and building"}. The ad's words: ${(gr.gifts_called_for ?? []).map((x: any) => `"${x.evidence_in_ad}"`).join(", ")}`,
     `SECONDARY STRENGTH: ${g2 ? g2.professional_language.join(", ") : "shipping"}`,

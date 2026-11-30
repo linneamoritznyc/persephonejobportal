@@ -1,6 +1,6 @@
 # Persephone: where everything is
 
-Status as of 28 November 2026 (evening). Read this first, then the files it points to.
+Status as of 30 November 2026 (night). Read this first, then the files it points to.
 
 ## Repo and branch
 
@@ -26,7 +26,7 @@ It never sends mail. Linnea reads and sends everything herself.
 
 | | Lokalt (left) | Tech & AI (right) |
 |---|---|---|
-| Jobs | Simple in-person jobs in Vetlanda and nearby towns (Eksjö, Nässjö, Sävsjö, Uppvidinge, Hultsfred): vikarie, hemtjänst, industri | High-paying AI, tech and martech roles in Stockholm, plus remote US AI consulting and contract roles |
+| Jobs | Simple in-person jobs in Vetlanda and nearby towns (Eksjö, Nässjö, Sävsjö, Uppvidinge, Hultsfred): vikarie, hemtjänst, industri | Well-paid in-office AI, Trust & Safety, product, content and video roles in Sweden outside Stockholm, plus Copenhagen and Oslo. US remote rows are still fetched but never drafted |
 | Sources | Platsbanken/JobTech, jobb.vetlanda.se (kommun ads), standing timvikarie signup | Platsbanken Stockholm, company career feeds (Ashby, Lever, Greenhouse, SmartRecruiters, Teamtailor), Remotive, We Work Remotely |
 | Letters | Swedish, her fixed "Hej! Jag söker tjänsten som…" email, Swedish CV "L" | Swedish format for Swedish companies, US format for US companies |
 
@@ -72,6 +72,13 @@ Press "I sent it" afterwards. The application then moves to Applications and a f
 - **Claims:** never claim Norwegian or Danish. Never call her own projects client work. Never mention lead scoring.
 
 ## Recent work (newest first)
+
+- **30 Nov, night: Burst mode, 1,000 applications a week.**
+  - New location rule (`lib/location.ts`): in-office only, Sweden outside the Stockholm area, plus Copenhagen and Oslo. Platsbanken now searches all of Sweden (100 hits per term) and drops the Stockholm area and remote ads. Career feeds use the same rule.
+  - `lib/agent/burst.ts` + `POST /api/cockpit/burst`: one round refills the pool (hunt at most every 6 h), scores with 8 workers, then writes and saves Gmail drafts 5 at a time, up to 30 per round. Max 2 applications per company. Email-apply jobs first. Jobs that fail twice are skipped. Each round also syncs what she already sent.
+  - Agent page: a Burst panel with a target (default 150), live progress, cost, and counters for sent today, waiting in Gmail and written today.
+  - Daily run drafts 15 (was 5) with the same picker and rules.
+  - Portfolio and prompts no longer say Stockholm.
 
 - **28 Nov, evening:**
   - Jobs, Today and Applications are calm one-at-a-time screens, like Platsbanken.ai.

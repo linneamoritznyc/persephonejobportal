@@ -39,7 +39,7 @@ export const PROFILE = {
     art: "https://linneamoritz.com",
   },
   prefers_big_company: true,
-  regions: ["Stockholm", "Solna", "Sundbyberg", "Nacka", "remote"],
+  regions: ["Göteborg", "Malmö", "Lund", "Jönköping", "Linköping", "Uppsala", "Copenhagen", "Oslo"],
 };
 
 export type Exp = {

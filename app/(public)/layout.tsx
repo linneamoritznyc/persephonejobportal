@@ -10,8 +10,8 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://persephonejobportal.ve
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: "Linnea Moritz",
-  description: "AI builder in Stockholm. I find the structure in messy problems, build the tool that fixes them, and bring people along to use it.",
-  openGraph: { title: "Linnea Moritz", description: "AI builder in Stockholm. I find the structure in messy problems, build the tool that fixes them, and bring people along to use it.", type: "website" },
+  description: "AI builder in Sweden. I find the structure in messy problems, build the tool that fixes them, and bring people along to use it.",
+  openGraph: { title: "Linnea Moritz", description: "AI builder in Sweden. I find the structure in messy problems, build the tool that fixes them, and bring people along to use it.", type: "website" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

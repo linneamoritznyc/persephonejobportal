@@ -4,6 +4,7 @@
  * and a permanent full-time filter (Tillsvidare / Vanlig anställning + Heltid).
  */
 import type { RawJob } from "../dedupe";
+import { EXCLUDED_AREA } from "../location";
 
 const BASE = "https://jobsearch.api.jobtechdev.se";
 export const MUNICIPALITIES: Record<string, string> = {
@@ -12,6 +13,8 @@ export const MUNICIPALITIES: Record<string, string> = {
   Sundbyberg: "UTJZ_zHH_mJm",
   Nacka: "aYA7_PpG_BqP",
 };
+/** JobTech concept id for the country Sverige. */
+const SWEDEN_CONCEPT = "i46j_HmG_v64";
 const AD_URL = "https://arbetsformedlingen.se/platsbanken/annonser/";
 
 export function isPermanentFullTime(hit: Record<string, any>): { ok: boolean; label: string } {
@@ -50,7 +53,8 @@ function toRaw(hit: Record<string, any>): RawJob & { employment_type: string; mu
     deadline: hit.application_deadline ? String(hit.application_deadline).slice(0, 10) : null,
     employment_type: pf.label,
     published_at: hit.publication_date ?? null,
-    keep: pf.ok,
+    // In-office roles outside the Stockholm area (her rule, 30 Nov 2026).
+    keep: pf.ok && !hit.remote_work && !EXCLUDED_AREA.test(`${hit.workplace_address?.municipality ?? ""} ${hit.workplace_address?.region ?? ""}`),
     raw: {
       occupation_id: hit.occupation?.concept_id,
       must_have: (hit.must_have?.skills ?? []).map((s: any) => s.label),
@@ -65,7 +69,7 @@ function toRaw(hit: Record<string, any>): RawJob & { employment_type: string; mu
 type Cache = { get(k: string): Promise<any | null>; set(k: string, v: any): Promise<void> };
 
 async function search(params: Record<string, string>, cache?: Cache): Promise<ReturnType<typeof toRaw>[]> {
-  const qs = new URLSearchParams({ limit: "40", sort: "pubdate-desc", ...params });
+  const qs = new URLSearchParams({ limit: "100", sort: "pubdate-desc", ...params });
   const key = `jobsearch:${qs.toString()}`;
   const hit = await cache?.get(key);
   if (hit) return hit;
@@ -79,17 +83,15 @@ async function search(params: Record<string, string>, cache?: Cache): Promise<Re
 
 export async function fetchJobTech(terms: { q: string; tag?: string }[], opts: { days?: number; cache?: Cache } = {}) {
   const after = new Date(Date.now() - (opts.days ?? 21) * 86_400_000).toISOString().slice(0, 19);
-  const muni = Object.values(MUNICIPALITIES);
+  // All of Sweden. The Stockholm area and remote ads are dropped in toRaw.
   const out: (ReturnType<typeof toRaw> & { found_by: string })[] = [];
   let dropped = 0;
   for (let i = 0; i < terms.length; i += 10) {
     const batch = terms.slice(i, i + 10);
     const results = await Promise.allSettled(
       batch.map(async (t) => {
-        const qs: Record<string, string> = { q: t.q, "published-after": after };
-        const p = new URLSearchParams(qs);
-        muni.forEach((m) => p.append("municipality", m));
-        const list = await search(Object.fromEntries(p) as any, opts.cache).catch(async () => search({ ...qs, municipality: muni[0] }, opts.cache));
+        const qs: Record<string, string> = { q: t.q, "published-after": after, country: SWEDEN_CONCEPT };
+        const list = await search(qs, opts.cache).catch(async () => search({ q: t.q, "published-after": after }, opts.cache));
         return list.map((j) => ({ ...j, found_by: t.tag ?? t.q }));
       })
     );

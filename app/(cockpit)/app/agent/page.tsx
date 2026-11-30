@@ -1,5 +1,6 @@
 import { db } from "@/lib/supabase/admin";
 import AgentControls from "./AgentControls";
+import Burst from "./Burst";
 import { draftsConfigured } from "@/lib/mail/imapDraft";
 
 export const metadata = { title: "Agent" };
@@ -20,6 +21,12 @@ async function deployment() {
 
 export default async function Agent() {
   const sb = db();
+  const midnight = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Stockholm" }) + "T00:00:00+01:00").toISOString();
+  const [{ count: sentToday }, { count: draftedToday }, { count: waiting }] = await Promise.all([
+    sb.from("ps_applications").select("id", { count: "exact", head: true }).eq("status", "sent").gte("applied_at", midnight),
+    sb.from("ps_applications").select("id", { count: "exact", head: true }).gte("stage_changed_at", midnight).in("status", ["drafted", "sent"]),
+    sb.from("ps_applications").select("id", { count: "exact", head: true }).eq("status", "drafted"),
+  ]);
   const [{ data: runs }, { data: sources }, { data: families }, { data: settings }, { data: brief }, dep] = await Promise.all([
     sb.from("ps_agent_runs").select("*").order("started_at", { ascending: false }).limit(30),
     sb.from("ps_sources").select("*").order("id"),
@@ -35,7 +42,7 @@ export default async function Agent() {
     <div className="space-y-6 max-w-4xl mx-auto">
       <header>
         <h1 className="display text-4xl">Agent</h1>
-        <p className="text-muted text-sm mt-1">Every morning at 06:30 it finds new jobs, matches them to you and writes the best applications. It only saves drafts. It never sends email.</p>
+        <p className="text-muted text-sm mt-1">Every morning at 06:30 it finds new jobs, matches them to you and writes the best 15 applications. Burst writes as many more as you want. Everything lands in Gmail Drafts, and you press send.</p>
       </header>
       <section className="card p-4 md:p-5">
         {last ? (
@@ -46,6 +53,7 @@ export default async function Agent() {
         ) : <p>No runs yet.</p>}
         <p className="text-xs text-muted mt-1">Gmail drafts: {draftsConfigured() ? "on" : "off until the app password is added"}{paused ? " · Paused" : ""}{dep ? ` · Site version ${new Date(dep.created).toLocaleDateString("sv-SE")}` : ""}</p>
       </section>
+      <Burst sentToday={sentToday ?? 0} draftedToday={draftedToday ?? 0} waiting={waiting ?? 0} />
       <AgentControls paused={paused} sources={sources ?? []} families={families ?? []} />
       {brief ? (
         <details className="card p-4 md:p-5">

@@ -191,3 +191,11 @@ db("DB: the only allowed login address is linneamoritzcv@gmail.com", async () =>
   const { data } = await sb!.from("ps_profile").select("email").eq("id", 1).single();
   assert.equal(data?.email, "linneamoritzcv@gmail.com");
 });
+
+test("Location: Stockholm area is out, the rest of Sweden, Copenhagen and Oslo are in", async () => {
+  const { isWantedPlace, WANTED_PLACE } = await import("../lib/location");
+  for (const s of ["Stockholm", "Solna, Stockholms län", "Kista"]) assert.equal(isWantedPlace(s), false, s);
+  for (const s of ["Göteborg", "Malmö, Skåne län", "Copenhagen, Denmark", "Oslo", "Jönköping", ""]) assert.equal(isWantedPlace(s), true, s);
+  assert.equal(WANTED_PLACE.test("Stockholm, Sweden"), false);
+  assert.equal(WANTED_PLACE.test("Gothenburg, Sweden"), true);
+});
